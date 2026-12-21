@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meine Medikamente</title>
+<meta name="claude:search" content="Persönliche Übersicht über die eigenen Medikamente an einer geschlechtsneutralen Körpergrafik, mit Ablaufdaten, Archiv und Kalender-Erinnerung. Angaben aus Fotos von Packung und Beipackzettel oder eigener Eingabe, jeweils mit Herkunft. Kein Medizinprodukt: keine Warnhinweise, keine Wechselwirkungsprüfung, keine medizinischen Empfehlungen. Freiwilliger Vorname nur zur Personalisierung, anonyme Nutzung möglich.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eff1f3,#161d24);--shape:light-dark(#dde3e8,#1e2731);
+--card:light-dark(#ffffff,#222c36);--line:light-dark(#eef0f2,#2c3843);
+--ink:light-dark(#245a8c,#a9cbef);--ink2:light-dark(#5f7d9b,#91aecb);--deep:light-dark(#173d63,#e6f0fa);
+--body:light-dark(#e6eef6,#2b3846);--bodyline:light-dark(#86a6c6,#5d7ea0);--soft:light-dark(#e8f0f8,#2c3b4b);
+--hot:light-dark(#245a8c,#7fb0e3);--accent:#ea7a12;--warn:light-dark(#b4532a,#f0a27c);--warnbg:light-dark(#fbf0ea,#3a2a22);
+--midbg:light-dark(#fff6ec,#3a2f22);--mid:light-dark(#8a5418,#f3c48e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,"Avenir Next",Avenir,system-ui,sans-serif;font-weight:500;overflow-x:clip;min-height:100vh}
+.bgshapes{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;padding:8px 0 16px;position:relative}
+header>div:first-child{padding-right:110px}
+@media(max-width:600px){header{padding-top:34px}header>div:first-child{padding-right:0}.helpbtn{top:-8px}}
+@media(max-width:350px){#figwrap.side{grid-template-columns:minmax(0,1fr)}#figwrap.side #figure{max-height:380px;display:block;margin:0 auto}#whole.whole{flex-direction:row;flex-wrap:wrap;padding-top:0;gap:6px}#whole .sr{width:auto;background:var(--soft);padding:6px 10px 6px 6px}}
+.helpbtn{position:absolute;top:-10px;right:0;display:flex;align-items:center;gap:6px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:15px;min-height:36px;padding:0 12px 0 8px;border-radius:18px;box-shadow:0 1px 3px #17304a1f}
+.helpbtn b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);font-size:15px}
+#help .alert{margin:0 0 14px}
+#help details{background:var(--card);border-radius:12px;margin-bottom:8px;padding:0 14px}
+#help summary{cursor:pointer;font-weight:800;color:var(--ink);padding:13px 0;min-height:44px;box-sizing:border-box;list-style-position:inside}
+#help details[open] summary{border-bottom:1px solid var(--line,#e3e9f0);margin-bottom:8px}
+#help details p,#help details li{font-size:15px;line-height:1.45;color:var(--ink)}
+#help details ul{padding-left:18px;margin:6px 0 12px}
+#help details li{margin-bottom:6px}
+#help .intro{font-size:15px;margin:0 2px 14px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;color:var(--ink);font-weight:800}
+.sub{color:var(--ink2);margin:4px 0 0;font-size:16px}
+.pers{display:flex;flex-wrap:wrap;gap:8px}
+.p{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:12px;padding:4px;box-shadow:0 1px 3px #0001}
+.p button{flex:none;border:0;background:none;padding:8px 14px;min-height:44px;border-radius:9px;font-weight:800;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.p button::before{content:"";width:16px;height:16px;border-radius:5px;border:2px solid currentColor;flex:none}
+.p button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.p button[aria-pressed=true]::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--ink)}
+.p input[type=text]{width:92px;flex:none;padding:8px 6px;border:1.5px solid light-dark(#d6dee5,#3a4856);background:light-dark(#fbfcfd,#1b232c);border-radius:8px;padding:8px;font-size:16px;font-weight:700;color:var(--deep);text-align:center}
+input::placeholder,textarea::placeholder{font-weight:300;font-style:italic;color:light-dark(#9aaec4,#6f86a0);opacity:1}
+.p input::placeholder{font-weight:300;color:light-dark(#9aaec4,#6f86a0)}
+.pers{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pc{border:0;background:var(--card);border-radius:12px;padding:8px 14px 8px 12px;min-height:44px;box-shadow:0 1px 3px #0001;display:flex;gap:10px;align-items:center;text-align:start;color:var(--ink2)}
+.pc::before{content:"";width:16px;height:16px;border-radius:5px;border:2px solid currentColor;flex:none}
+.pc b{display:block;font-weight:800;line-height:1.15}
+.pc small{display:block;font-size:12px;font-weight:600;line-height:1.2;opacity:.85}
+.pc[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.pc[aria-pressed=true]::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--ink)}
+.pedit{border:0;background:none;color:var(--ink);font-weight:800;min-height:44px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+[hidden]{display:none!important}
+.prow{display:grid;grid-template-columns:3.6em minmax(0,1fr) 5em 40px;gap:6px;align-items:center;margin-bottom:8px}
+.prow span{font-weight:800;color:var(--ink)}
+.prow input[type=text]{padding:10px 8px}
+.prow button{border:0;background:var(--soft);border-radius:9px;height:44px;font-size:20px;color:var(--ink)}
+.prow button:disabled{visibility:hidden}
+.prow.hd{font-size:13px;color:var(--ink2);font-weight:700;margin:4px 0}
+.prow.hd span{color:var(--ink2);font-weight:700}
+.pkrow{display:grid;grid-template-columns:6em minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.pkrow span{font-weight:700;color:var(--ink)}
+.pkrow button{border:0;background:var(--soft);border-radius:9px;height:44px;font-size:20px;color:var(--ink)}
+.pks{display:grid;gap:6px;margin-top:4px}
+.pk{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:9px;background:var(--soft);color:var(--deep)}
+.pk.bad{background:var(--warnbg)}.pk.bad em{color:var(--warn)}.pk.soon em{color:var(--accent)}
+.pk em{font-style:normal;font-weight:800}
+.figwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+.figwrap.side{grid-template-columns:minmax(0,1fr) minmax(104px,34%)}
+.whole{display:flex;flex-direction:column;gap:4px;padding-top:40px}
+.whole .sr{display:flex;align-items:center;gap:7px;width:100%;text-align:start;border:0;background:none;padding:6px 4px;min-height:44px;border-radius:10px;font:inherit;font-size:13px;font-weight:800;line-height:1.2;color:var(--deep)}
+.whole .sr i{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:11px;font-weight:800}
+.whole .sr[aria-pressed=true]{background:var(--soft);outline:2px solid var(--ink)}
+.whole h3{margin:0 0 2px;font-size:15px;font-weight:800;color:var(--ink)}
+.whole p{margin:0 0 6px;font-size:12px;color:var(--ink2);line-height:1.3}
+.whole button{display:block;width:100%;text-align:start;border:0;background:var(--card);border-radius:9px;padding:8px 10px;margin-bottom:6px;min-height:44px;font-weight:700;color:var(--ink);line-height:1.2}
+.whole button small{display:block;font-weight:500;font-size:12px;color:var(--ink2)}
+.whole button[aria-current=true]{background:var(--ink);color:var(--card)}
+.whole button[aria-current=true] small{color:inherit}
+.batch{margin-top:12px}
+.bitem{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft);margin-bottom:8px}
+.bitem input{width:20px;height:20px;margin-top:2px;accent-color:var(--ink);flex:none}
+.bitem div{flex:1}
+.bitem b{display:block;color:var(--ink)}
+.bitem small{display:block;color:var(--ink2);font-size:13px}
+.bitem .lnk{border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;padding:4px 0;min-height:32px;flex:none}
+.chiphelp{font-size:13px;color:var(--ink2);text-align:center;margin:6px 8px 0}
+details.arch{margin-top:20px}
+details.arch summary{cursor:pointer;font-size:22px;font-weight:800;color:var(--ink);min-height:44px;display:flex;align-items:center;margin:0 4px 8px}
+.row.ar .t b{opacity:.7}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);box-shadow:0 -1px 6px #0000001a;display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;max-width:200px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:52px;font-size:13px;font-weight:700;color:var(--ink2);border-radius:10px}
+.tabbar button[aria-current=page]{color:var(--ink);background:var(--soft)}
+body{padding-bottom:84px}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.back{border:0;background:var(--soft);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font-weight:700;flex:none}
+.setup{padding:16px 18px;margin-bottom:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.setup p{margin:0;color:var(--deep)}
+.nomp{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:3px 10px;border-radius:999px;background:var(--card);color:var(--deep);font-size:13px;font-weight:800;box-shadow:0 1px 3px #17304a1f}
+.nomp::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.hello{margin:0 0 4px;font-size:17px;font-weight:700;color:var(--ink2)}
+.herk{background:var(--soft);border-radius:10px;padding:10px 12px;margin-top:12px}
+.herk h4{margin:0 0 4px}
+.herk p{margin:0 0 4px}
+.herk ul{margin:4px 0 0}
+.herk .sm{font-size:13px;color:var(--ink2);margin-top:6px}
+.remind{padding:14px 18px;margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.remind p{margin:0;color:var(--ink2);font-size:14px;max-width:46ch}
+.tabsec{max-width:760px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:12px;box-shadow:0 1px 3px #0000000d}
+.bodycard{padding:14px 12px;position:relative}
+@media(min-width:761px){.bodycard{position:sticky;top:16px}}
+.hint{text-align:center;color:var(--ink2);font-size:14px;margin:0 0 6px}
+.figsw{display:flex;justify-content:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.figsw button{border:0;background:var(--soft);border-radius:999px;padding:6px 14px;min-height:36px;font-weight:700;color:var(--ink)}
+.figsw button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+#figure{display:block;width:100%;max-width:320px;max-height:62vh;height:auto;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#figure .r{fill:var(--body);stroke:var(--bodyline);stroke-width:1.3;transition:fill .15s}
+#figure .r.has{fill:light-dark(#c9dcef,#35506c)}
+#figure .lbl{font-size:10px;font-weight:800;fill:var(--deep);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+#figure .r.hot{fill:var(--hot)}
+#figure .deco{fill:none;stroke:var(--bodyline);stroke-width:1.1;pointer-events:none}
+#figure .hair{fill:var(--bodyline);opacity:.55;pointer-events:none}
+#figure .badge circle{fill:var(--accent)}
+#figure .badge text{fill:#fff;font-size:11px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+#figure .badge{pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.chip{border:1.5px solid var(--bodyline);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;color:var(--ink);display:flex;gap:6px;align-items:center}
+.chip.hot{background:var(--hot);border-color:var(--hot);color:var(--card)}
+.chip .n{background:var(--accent);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;line-height:20px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--deep);color:var(--card);border-radius:10px;padding:8px 12px;font-size:14px;max-width:240px;box-shadow:0 6px 20px #0003;opacity:0;transition:opacity .12s;transform:translate(-50%,calc(-100% - 28px))}
+#tip.on{opacity:1}
+#tip b{display:block;font-size:15px}
+#tip span{display:block;opacity:.85;font-weight:600}
+.list{overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:var(--card);border-bottom:2px solid var(--line);padding:14px 20px;text-align:start;min-height:64px}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;color:var(--ink);line-height:1.25}
+.row .t b{display:block;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t small{display:block;font-size:14px;color:var(--ink2);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row svg{flex:none}
+.row .wx{flex:none;width:10px;height:10px;border-radius:50%;background:var(--warn)}
+.row[aria-current=true]{background:light-dark(#f4f7fa,#2a3642)}
+.sechead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 4px 8px;flex-wrap:wrap}
+.sechead h2{margin:0;font-size:22px;font-weight:800;color:var(--ink)}
+.sechead button{border:0;background:none;color:var(--ink2);font-weight:700;min-height:44px;padding:0 4px}
+.empty{padding:20px;color:var(--ink2)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles .tile:first-child{grid-column:1/-1}}
+.tile{border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 10px;min-height:160px;font-size:clamp(17px,2.2vw,21px);font-weight:700;line-height:1.15;color:var(--ink);text-align:center}
+.tile small{font-size:13px;font-weight:600;color:var(--ink2)}
+.detail{padding:22px 22px 18px}
+.detail h3{font-size:clamp(26px,4vw,34px);line-height:1.08;margin:0;color:var(--ink);font-weight:800}
+.meta{color:var(--ink2);margin:6px 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 2px;color:var(--deep);font-size:15px}
+.facts span{display:flex;gap:6px;align-items:center}
+.facts span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ink2)}
+.facts span.on::before{background:#2e9d5b}
+.facts b{font-weight:700;color:var(--ink2)}
+.pill{background:var(--soft);border-radius:999px;padding:3px 11px;font-size:14px;color:var(--ink)}
+.pill.st{background:var(--ink);color:var(--card)}
+.blk{border-top:2px solid var(--line);padding:14px 0 4px;margin-top:12px}
+.blk h4{margin:0 0 4px;font-size:15px;color:var(--ink2);font-weight:700}
+.blk p{margin:0;color:var(--deep);font-weight:600;max-width:68ch}
+.blk ul{margin:2px 0 0;padding-inline-start:20px;color:var(--deep)}
+.blk li{margin:3px 0}
+.blk.warn,.alert{background:var(--warnbg);border:0;border-radius:10px;padding:12px 14px;margin-top:14px}
+.blk.warn h4,.alert h4{color:var(--warn)}
+.alert.mid{background:var(--midbg)}.alert.mid h4{color:var(--mid)}
+.alert h4{margin:0 0 4px;font-size:15px;font-weight:800}
+.alert p{margin:4px 0 0;color:var(--deep)}
+.ages{display:grid;gap:6px;margin-top:4px}
+.age{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:8px 10px;border-radius:9px;background:var(--soft);color:var(--deep)}
+.age b{color:var(--ink)}
+.age.me{background:light-dark(#dfe9f2,#33475a);box-shadow:inset 3px 0 0 var(--ink)}
+.age .who{display:block;font-size:13px;color:var(--ink2)}
+@media(max-width:420px){.age{grid-template-columns:minmax(0,1fr)}}
+.src a{color:var(--ink);word-break:break-word}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--ink);color:var(--card)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.danger{background:var(--warn);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.note{font-size:13px;color:var(--ink2);margin:14px 4px 0}
+.demo{background:var(--midbg);color:var(--mid);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+#wx{margin-bottom:20px}
+#wx .alert{margin:0 0 10px}
+#wx .alert:last-child{margin-bottom:0}
+.alert .xx{float:right;border:0;background:none;font-size:22px;line-height:1;width:40px;height:40px;margin:-8px -8px 0 6px;color:var(--ink2);border-radius:50%}
+.alert .xx:hover{background:#0000000d}
+.wxmore{border:0;background:none;color:var(--ink);font-weight:700;text-decoration:underline;min-height:40px;padding:0 4px}
+.wxhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin:0 4px 8px}
+.wxhead h2{margin:0;font-size:22px;font-weight:800}
+.ov{position:fixed;inset:0;background:#1d2a3866;display:none;align-items:flex-end;justify-content:center;z-index:30}
+.ov.on{display:flex}
+@media(min-width:700px){.ov{align-items:center;padding:20px}}
+.sheet{background:var(--bg);width:100%;max-width:680px;max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px 24px}
+@media(min-width:700px){.sheet{border-radius:16px}}
+.sheet h2{margin:0;font-size:26px;font-weight:800}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.x{border:0;background:var(--card);border-radius:999px;width:44px;height:44px;font-size:22px;line-height:1;flex:none}
+.fs{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.fs h3{margin:0 0 8px;font-size:17px}
+.fs p.i{margin:0 0 10px;color:var(--ink2);font-size:14px}
+label{display:block;font-size:14px;color:var(--ink2);margin:10px 0 4px;font-weight:700}
+input[type=text],input[type=search],textarea,select{width:100%;border:1.5px solid light-dark(#d6dee5,#3a4856);background:light-dark(#fbfcfd,#1b232c);border-radius:9px;padding:10px 12px;font-size:16px;font-weight:600;color:var(--deep)}
+textarea{min-height:80px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.regs{display:flex;flex-wrap:wrap;gap:8px}
+.regs label{margin:0;display:flex;gap:6px;align-items:center;background:var(--soft);border-radius:999px;padding:6px 12px;min-height:40px;color:var(--ink);font-size:15px;cursor:pointer}
+.regs input{width:18px;height:18px;accent-color:var(--ink)}
+.shot{position:relative;border:2px dashed light-dark(#c9d4dd,#3f4f5e);border-radius:12px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:12px;font-weight:700;cursor:pointer;overflow:hidden}
+.shot.small{min-height:96px}
+.shot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.shot small{font-weight:600;color:var(--ink2);font-size:13px}
+.thumbs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.thumbs img{width:54px;height:54px;object-fit:cover;border-radius:6px}
+.opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+details.more{margin-top:12px}
+details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.status{font-size:14px;margin-top:10px;color:var(--ink2);min-height:1.4em}
+.status.err{color:var(--warn)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.cat{max-height:320px;overflow:auto;margin-top:10px;border-radius:10px;border:1.5px solid var(--line)}
+.cat button{display:block;width:100%;text-align:start;border:0;border-bottom:1.5px solid var(--line);background:var(--card);padding:10px 14px;min-height:52px}
+.cat button b{display:block;color:var(--ink);font-size:16px}
+.cat button small{display:block;color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat button:last-child{border-bottom:0}
+.wrow,.whead{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) 44px;gap:8px;align-items:center}
+.wrow{margin-bottom:8px}
+.wrow button{border:0;background:var(--soft);border-radius:9px;height:44px;font-size:20px;color:var(--ink)}
+.whead{font-size:13px;color:var(--ink2);font-weight:700;margin:10px 0 4px}
+.add{border:0;background:none;color:var(--ink);font-weight:800;min-height:44px;padding:0}
+.due{flex:none;text-align:end;font-weight:800;font-size:15px;line-height:1.2}
+.due small{display:block;font-weight:600;font-size:13px}
+.due.bad{color:var(--warn)}.due.soon{color:var(--accent)}.due.ok{color:var(--ink2)}
+.confirm{display:none;background:var(--warnbg);border-radius:10px;padding:12px;margin-top:12px}
+.confirm.on{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#camTop .shot+.shot{margin-top:10px}
+#camTop .actions{margin-top:14px}
+</style>
+</head>
+<body>
+<svg class="bgshapes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M58 0H100V100H78Z" fill="var(--shape)"/><path d="M0 62L22 100H0Z" fill="var(--shape)"/></svg>
+<div class="wrap">
+<header>
+  <div>
+    <p class="hello" id="hello" hidden></p>
+    <h1>Meine Medikamente</h1>
+    <p class="sub">Deine Medikamente übersichtlich am Körper geordnet</p>
+    <p class="nomp" title="Diese App ist kein Medizinprodukt">Kein Medizinprodukt</p>
+  </div>
+  <button class="helpbtn" id="helpBtn" aria-haspopup="dialog"><b aria-hidden="true">?</b>Hilfe</button>
+  <div class="pers" id="pers" hidden></div>
+</header>
+
+<div id="tabHome">
+<div class="card setup" id="setup" hidden><p><b>Wie möchtest du angesprochen werden?</b> Freiwillig: Dein Vorname dient nur der persönlichen Begrüssung in der App. Du kannst sie auch komplett anonym nutzen.</p><div class="actions" style="margin:0"><button class="btn" id="setupGo">Vorname eingeben</button><button class="btn ghost" id="setupNo">Anonym nutzen</button></div></div>
+<div class="grid">
+  <section class="card bodycard" aria-label="Körperansicht">
+    <div class="figsw" id="figsw"></div>
+    <p class="hint" id="figLbl">Mit dem Finger über den Körper fahren</p>
+    <div class="figwrap" id="figwrap"><svg id="figure" viewBox="0 0 200 432" role="img" aria-label="Menschlicher Körper"></svg><aside class="whole" id="whole" hidden></aside></div>
+    <div class="chips" id="chips"></div>
+    <p class="chiphelp" id="chiphelp" hidden></p>
+    <div id="tip"></div>
+  </section>
+
+  <section aria-label="Medikamente">
+    <div id="demo" class="demo" hidden>Beispieldaten: So sieht die App mit Medikamenten aus. Sobald du dein erstes Medikament erfasst, verschwinden die Beispiele.</div>
+    <div class="sechead"><h2 id="listTitle">Alle Medikamente</h2><button id="showAll" hidden>Alle anzeigen</button></div>
+    <div class="card list" id="list"></div>
+    <div id="keinWrap" hidden><div class="sechead" style="margin-top:20px"><h2 id="keinH">Kein Medikament</h2><button id="keinTog" aria-expanded="true" aria-controls="keinBody">Ausblenden</button></div><div id="keinBody"><p class="note" style="margin:-4px 4px 8px">Nahrungsergänzungen, Pflegeprodukte, Medizinprodukte und Ähnliches</p><div class="card list" id="kein"></div></div></div>
+    <div class="card detail" id="detail" style="margin-top:20px" hidden></div>
+    <div id="more">
+    <div class="tiles">
+      <button class="card tile" id="tCam">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M8 20h11l4-7h18l4 7h11v32H8Z"/><circle cx="32" cy="35" r="10"/></svg>
+        Packung fotografieren<small>Packung und Beipackzettel</small></button>
+      <button class="card tile" id="tList">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="27" cy="27" r="15"/><path d="M38 38l14 14"/></svg>
+        Aus Liste wählen</button>
+      <button class="card tile" id="tMan">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"><rect x="14" y="8" width="32" height="44" rx="4"/><path d="M21 19h18M21 27h18M21 35h10"/><circle cx="46" cy="48" r="9" fill="var(--card)"/><path d="M46 43v10M41 48h10"/></svg>
+        Manuell eingeben</button>
+    </div>
+    <div class="sechead" style="margin-top:8px"><h2 id="expH">Ablaufdaten</h2><button id="expTog" aria-expanded="true" aria-controls="expBody">Ausblenden</button></div>
+    <div id="expBody"><div class="card list" id="exp"></div>
+    <div class="card remind" id="remind"><p>Erinnerungen fürs Handy: Lade die Ablaufdaten als Kalender herunter. Dein Handy meldet sich 30 Tage vorher und am Ablauftag.</p><button class="btn" id="ics">Als Erinnerung speichern</button></div>
+    <div class="status" id="icsSt"></div></div>
+    </div>
+    <p class="note"><b>Kein Medizinprodukt.</b> Die App ordnet deine Medikamente und zeigt Angaben aus Fotos von Packung und Beipackzettel oder aus deiner Eingabe, jeweils mit Herkunft. Sie gibt keine medizinischen Empfehlungen, keine Warnhinweise und prüft keine Wechselwirkungen. Massgebend ist der Beipackzettel. Bei Fragen: Ärztin, Arzt oder Apotheke. Notfall: 144.</p>
+    <p class="note" id="store"></p>
+  </section>
+</div>
+</div>
+<section id="tabPers" class="tabsec" hidden>
+  <div class="sechead"><h2>Profil</h2></div>
+  <div class="fs card">
+    <label for="pVor">Vorname (freiwillig)</label>
+    <input type="text" id="pVor" maxlength="30" autocomplete="given-name" placeholder="z. B. Alex">
+    <p class="i">Dein Vorname dient nur der Personalisierung der Benutzeroberfläche, zum Beispiel für die Begrüssung «Hallo Alex». Er wird für nichts anderes verwendet. Die persönliche Ansprache ist eine freiwillige Angabe: Ohne Vorname kannst du die App komplett anonym verwenden. Änderungen werden sofort gespeichert.</p>
+    <div class="actions"><button type="button" class="btn ghost" id="pDel">Vorname löschen</button></div>
+  </div>
+</section>
+<section id="tabArch" class="tabsec" hidden>
+  <div class="sechead"><h2 id="archSum">Archiv</h2></div>
+  <p class="note" style="margin:0 4px 10px">Nicht mehr benötigte Medikamente. Tippe auf eines, um es wiederherzustellen oder endgültig zu löschen.</p>
+  <div class="card list" id="arch"></div>
+  <div class="card detail" id="archDetail" style="margin-top:20px" hidden></div>
+</section>
+</div>
+<nav class="tabbar" aria-label="Bereiche">
+  <button data-t="Home" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><path d="M8 10h8l-1 6h-2l-1 6-1-6H9Z"/></svg>Übersicht</button>
+  <button data-t="Pers"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.9-4.4 3.8-6.6 7.5-6.6s6.6 2.2 7.5 6.6"/></svg>Profil</button>
+  <button data-t="Arch"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg><span id="archTabLbl">Archiv</span></button>
+</nav>
+
+<div class="ov" id="helpOv" role="dialog" aria-modal="true" aria-labelledby="helpT">
+  <div class="sheet" id="help">
+    <div class="shead"><h2 id="helpT">Hilfe</h2><button class="x" id="helpX" aria-label="Schliessen">×</button></div>
+    <div class="alert"><h4>Kein Medizinprodukt</h4><p>Diese App ist kein Medizinprodukt. Sie ordnet deine Medikamente übersichtlich und zeigt Angaben aus deinen Fotos von Packung und Beipackzettel oder aus deiner eigenen Eingabe. Sie gibt keine medizinischen Empfehlungen, keine Warnhinweise und prüft keine Wechselwirkungen. Die Angaben sind zusammengefasst und können unvollständig oder veraltet sein. Massgebend ist immer der Beipackzettel. Bei Fragen wende dich an Ärztin, Arzt oder Apotheke. Notfall: 144.</p></div>
+    <p class="intro"><b>Was die App will:</b> Du siehst auf einen Blick, welche Medikamente du zu Hause hast, wofür sie laut Beipackzettel gedacht sind und wann sie ablaufen. Bei jedem Medikament steht, woher die Angaben stammen.</p>
+
+    <details><summary>Medikamente erfassen</summary><ul>
+      <li><b>Packung fotografieren:</b> Pro Erfassung ein Medikament. Fotografiere die Packung (bis zu 2 Fotos, Vorder- und Rückseite). Willst du Anwendungsbereich und Wirkung übernehmen, fotografiere auch den Beipackzettel, jede Seite einzeln. Tippe dann auf «Fotos auslesen» und prüfe die Angaben vor dem Speichern.</li>
+      <li><b>Mehrere Medikamente:</b> Erfasse sie nacheinander. Mit «Speichern und nächstes erfassen» geht es direkt weiter.</li>
+      <li><b>Aus Liste wählen:</b> Wähle ein bekanntes Schweizer Produkt aus. Name, Form und Wirkstoff werden übernommen; Anwendungsbereich und Wirkung trägst du selbst aus dem Beipackzettel ein.</li>
+      <li><b>Manuell eingeben:</b> Fülle das Formular selbst aus. Die Texte in feiner, kursiver Schrift sind nur Beispiele. Anwendungsbereich und Wirkung schreibst du aus dem Beipackzettel ab.</li>
+      <li><b>Verfalldatum:</b> Pro Packung ein Datum (MM.JJJJ). Mit «+ Weitere Packung» erfasst du mehrere Packungen mit eigenem Datum. Ohne Datum setzt du das Häkchen «Ohne Verfalldatum erfassen».</li>
+      <li><b>Kein Medikament:</b> Nahrungsergänzungen, Pflegeprodukte und Medizinprodukte erkennt die App und legt sie in der Rubrik «Kein Medikament» ab. Diese Rubrik kannst du ein- und ausblenden.</li>
+    </ul></details>
+
+    <details><summary>Herkunft der Angaben</summary><ul>
+      <li>In jeder Detailansicht steht oben «Herkunft der Angaben», zum Beispiel «Foto der Packung», «Foto des Beipackzettels», «Auswahlliste der App» oder «Deine eigene Eingabe».</li>
+      <li>Die App sucht keine Beipackzettel online. Anwendungsbereich und Wirkung stammen immer aus deinem Foto des Beipackzettels oder aus deiner Eingabe.</li>
+      <li>Ausgelesene Angaben können Lesefehler enthalten. Vergleiche sie vor dem Speichern mit dem Beipackzettel.</li>
+    </ul></details>
+
+    <details><summary>Körpergrafik und Zuordnung</summary><ul>
+      <li><b>Körperteile:</b> Fahre mit dem Finger über den Körper. Die orange Zahl zeigt, wie viele Medikamente für diesen Bereich erfasst sind. Tippst du auf einen Bereich, erscheinen seine Medikamente in der Liste. «Alle anzeigen» hebt die Auswahl wieder auf.</li>
+      <li><b>Rubriken rechts:</b> Augen, Nase, Ohren, «Mund, Hals &amp; Zähne», «Schmerzen, Fieber, Grippe &amp; Infekte» und «Haut – äusserlich anwendbar». Ein Klick zeigt die Medikamente, ein zweiter Klick wieder alle.</li>
+      <li><b>Augen, Nase, Ohren, Mund und Hals:</b> Steht in der Beschreibung, dass ein Mittel dort angewendet wird, oder zeigt das die Form (Augentropfen, Nasenspray, Ohrentropfen, Lutschtabletten), kommt es in diese Rubrik.</li>
+      <li><b>Schmerz- und Fiebermittel:</b> Tabletten und Sirupe wie Dafalgan oder Algifor zählen «Zahn- und Ohrenschmerzen» oft nur als Beispiele auf. Sie bleiben deshalb unter «Schmerzen, Fieber …». Ohrentropfen gegen Ohrenschmerzen kommen dagegen zu Ohren.</li>
+      <li><b>Haut:</b> Alles, was äusserlich aufgetragen wird (Crèmes, Salben, Gels, Pflaster), kommt zu «Haut – äusserlich anwendbar».</li>
+      <li><b>Nieren und Blase:</b> Solche Mittel erscheinen beim Unterleib.</li>
+      <li>Die Zuordnung dient nur der Übersicht und ist keine medizinische Einschätzung.</li>
+    </ul></details>
+
+    <details><summary>Profil und Datenschutz</summary><ul>
+      <li><b>Vorname:</b> Im Reiter «Profil» kannst du freiwillig einen Vornamen eingeben. Er dient nur der Personalisierung der Oberfläche, zum Beispiel «Hallo Alex». Ohne Vorname nutzt du die App komplett anonym.</li>
+      <li>Die App ist für eine Person gedacht und fragt weder Alter noch Geschlecht ab.</li>
+      <li>Deine Angaben sind privat in deinem Konto gespeichert und nur für dich sichtbar. Fotos werden nur zum Auslesen verwendet und nicht gespeichert.</li>
+    </ul></details>
+
+    <details><summary>Detailansicht und Buttons</summary><ul>
+      <li>Tippe in der Liste auf ein Medikament, um die Angaben zu sehen. «Schliessen» blendet sie wieder aus.</li>
+      <li><b>Bearbeiten:</b> Angaben und Packungen ändern.</li>
+      <li><b>Archivieren:</b> Für Medikamente, die du nicht mehr brauchst. Sie bleiben im Reiter «Archiv» und lassen sich wiederherstellen.</li>
+      <li><b>Löschen:</b> Entfernt das Medikament endgültig.</li>
+    </ul></details>
+
+    <details><summary>Ablaufdaten und Erinnerungen</summary><ul>
+      <li>Die Liste zeigt jede Packung mit ihrem Verfalldatum, die nächsten zuerst. Fehlt ein Datum, steht «Bitte nachtragen».</li>
+      <li><b>Ein- und Ausblenden:</b> Neben dem Titel. Im ausgeblendeten Zustand zeigt der Titel, wie viele Packungen bald fällig sind.</li>
+      <li><b>Als Erinnerung speichern:</b> Lädt eine Kalenderdatei herunter. Dein Kalender meldet sich 30 Tage vorher und am Ablauftag.</li>
+    </ul></details>
+  </div>
+</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+  <div class="sheet">
+    <div class="shead"><h2 id="dlgT">Medikament hinzufügen</h2><button class="x" id="dlgX" aria-label="Schliessen">×</button></div>
+
+    <div class="fs" id="camBox">
+      <div id="camTop">
+      <h3>1. Fotografieren</h3>
+      <p class="i">Pro Erfassung ein Medikament. Fotografiere die Packung. Wenn du Anwendungsbereich und Wirkung übernehmen willst, fotografiere auch den Beipackzettel, sonst trägst du sie unten selbst ein.</p>
+      <div class="shot"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M8 20h11l4-7h18l4 7h11v32H8Z"/><circle cx="32" cy="35" r="10"/></svg><span id="pLbl">Packung</span><small>Vorder- und Rückseite derselben Packung, höchstens 2 Fotos</small><div class="thumbs" id="thP"></div><input type="file" id="fP" accept="image/*" capture="environment" aria-label="Packung fotografieren"></div>
+      <div class="shot"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="14" y="8" width="36" height="48" rx="3"/><path d="M21 19h22M21 27h22M21 35h22"/></svg><span id="bLbl">Beipackzettel</span><small>Optional. Jede Seite einzeln, auch Rückseiten</small><div class="thumbs" id="thB"></div><input type="file" id="fB" accept="image/*" capture="environment" aria-label="Beipackzettel fotografieren"></div>
+      <div class="shot small"><svg width="28" height="28" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="12" width="48" height="44" rx="4"/><path d="M8 24h48M20 6v12M44 6v12"/></svg>Verfalldatum<small>Optional, falls es auf der Packung schlecht lesbar ist</small><div class="thumbs" id="thV"></div><input type="file" id="fV" accept="image/*" capture="environment" aria-label="Verfalldatum fotografieren"></div>
+      <div class="actions"><button class="btn" id="read" disabled>Fotos auslesen</button><button class="btn ghost" id="clearShots">Fotos entfernen</button></div>
+      <div class="status" id="st"></div>
+      </div>
+      <div class="batch" id="batch" hidden></div>
+
+    </div>
+
+    <div class="fs" id="listBox">
+      <h3>1. Medikament wählen</h3>
+      <label for="q">Name suchen</label>
+      <input type="search" id="q" placeholder="z. B. Dafalgan, Nieren- und Blasendragées" autocomplete="off">
+      <div class="cat" id="cat"></div>
+      <div class="status" id="st3"></div>
+    </div>
+
+    <form id="form" class="fs">
+      <h3 id="formH">2. Angaben prüfen</h3>
+      <div class="two">
+        <div><label for="fName">Name</label><input type="text" id="fName" required></div>
+        <div><label for="fForm">Darreichungsform</label><input type="text" id="fForm" placeholder="z. B. Filmtabletten (Dragées)"></div>
+      </div>
+      <label for="fKein">Produkt</label><select id="fKein"><option value="">Medikament (Arzneimittel)</option><option value="1">Kein Medikament</option></select>
+      <div id="fPaWrap" hidden><label for="fPa">Produktart</label><input type="text" id="fPa" placeholder="z. B. Nahrungsergänzungsmittel, Pflegeprodukt, Medizinprodukt"></div>
+      <label for="fArt">Art</label><input type="text" id="fArt" placeholder="z. B. pflanzliches Arzneimittel">
+      <div class="whead"><span>Wirkstoff</span><span>Menge</span><span></span></div>
+      <div id="wList"></div>
+      <button type="button" class="add" id="wAdd">+ Weiteren Wirkstoff hinzufügen</button>
+            <label>Packungen und Verfalldatum</label>
+      <div id="pkBox"><div id="pkList"></div>
+      <button type="button" class="add" id="pkAdd">+ Weitere Packung</button></div>
+      <div class="regs"><label><input type="checkbox" id="fNoV">Ohne Verfalldatum erfassen</label></div>
+      <div class="status" id="verfHint"></div>
+      <label for="fStatus">Status</label><select id="fStatus"><option>In Anwendung</option><option>Gekauft</option></select>
+      <label>Körperbereiche</label>
+      <p class="i" style="margin:0 0 8px;font-size:13px;color:var(--ink2)">Mittel gegen Schmerzen, Fieber, Grippe und Infekte sowie alles, was äusserlich auf die Haut kommt (Crèmes, Salben, Gels, Pflaster), ordnet die App automatisch den beiden Rubriken neben der Grafik zu.</p>
+      <div class="regs" id="fRegs"></div>
+      <p class="i" style="margin:14px 0 0;font-size:13px;color:var(--ink2)">Anwendungsbereich und Wirkung stammen aus dem fotografierten Beipackzettel oder aus deiner Eingabe.</p>
+      <label for="fAnw">Anwendungsbereich (laut Beipackzettel)</label><textarea id="fAnw"></textarea>
+      <label for="fWirkung">Wirkung (laut Beipackzettel)</label><textarea id="fWirkung"></textarea>
+      <div class="actions"><button class="btn" type="submit" id="save">Speichern</button><button class="btn ghost" type="submit" id="saveNext">Speichern und nächstes erfassen</button><button class="btn ghost" type="button" id="cancel">Abbrechen</button></div>
+      <div class="status" id="st2"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+{
+const REG=[
+ ['kopf','Kopf'],['brust','Brust, Herz & Lunge'],['bauch','Magen & Bauch'],
+ ['unterleib','Unterleib & Blase'],['arme','Arme & Schultern'],['haende','Hände'],['beine','Beine & Knie'],
+ ['augen','Augen'],['nase','Nase'],['ohren','Ohren'],['mund','Mund, Hals & Zähne'],
+ ['haut','Haut – äusserlich anwendbar'],['allgemein','Schmerzen, Fieber, Grippe & Infekte']];
+const RN=Object.fromEntries(REG);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const mir=d=>d.replace(/(-?\d+\.?\d*)[ ,](-?\d+\.?\d*)/g,(m,x,y)=>(200-x)+' '+y);
+const YEAR=new Date().getFullYear();
+
+const BODY={
+ person:{
+  hair:'',
+  kopf:'M100 12C87 12 79 24 79 39C79 55 89 64 100 64C111 64 121 55 121 39C121 24 113 12 100 12Z',
+  hals:'M91 60L109 60L111 80L89 80Z',
+  brust:'M89 80C74 82 61 86 56 98L59 150L141 150L144 98C139 86 126 82 111 80Z',
+  bauch:'M59 150L60 205L140 205L141 150Z',
+  unterleib:'M60 205C60 222 63 236 70 246L100 252L130 246C137 236 140 222 140 205Z',
+  arm:'M56 98C44 102 40 114 38 132L32 199L28 247L42 249L49 199L59 145Z',
+  hand:'M28 247C22 255 22 271 30 279C36 283 42 279 44 271L42 249Z',
+  bein:'M70 246L100 252L98 330L95 404L98 422L72 422L76 404L71 330Z',
+  deco:'M100 150V200',
+  b:{kopf:[100,38],hals:[100,70],brust:[100,118],bauch:[100,178],unterleib:[100,226],arme:[44,170],haende:[33,265],beine:[85,340]}},
+ mann:{
+  hair:'',
+  kopf:'M100 10C86 10 78 22 78 38C78 54 88 64 100 64C112 64 122 54 122 38C122 22 114 10 100 10Z',
+  hals:'M90 60L110 60L112 80L88 80Z',
+  brust:'M88 80C72 82 58 86 52 98L55 150L145 150L148 98C142 86 128 82 112 80Z',
+  bauch:'M55 150L57 205L143 205L145 150Z',
+  unterleib:'M57 205C58 222 62 236 70 246L100 252L130 246C138 236 142 222 143 205Z',
+  arm:'M52 98C40 102 36 114 34 132L28 200L24 248L38 250L45 200L55 145Z',
+  hand:'M24 248C18 256 18 272 26 280C32 284 38 280 40 272L38 250Z',
+  bein:'M70 246L100 252L98 330L95 404L98 422L72 422L76 404L71 330Z',
+  deco:'M78 110C88 116 96 116 100 112M122 110C112 116 104 116 100 112M100 150V200',
+  b:{kopf:[100,37],hals:[100,70],brust:[100,120],bauch:[100,178],unterleib:[100,226],arme:[40,170],haende:[29,265],beine:[85,340]}},
+ frau:{
+  hair:'M100 6C80 6 72 22 74 42C75 58 72 72 66 84L80 82C80 72 80 62 82 56C78 40 86 24 100 22C114 24 122 40 118 56C120 62 120 72 120 82L134 84C128 72 125 58 126 42C128 22 120 6 100 6Z',
+  kopf:'M100 14C87 14 80 25 80 40C80 55 89 64 100 64C111 64 120 55 120 40C120 25 113 14 100 14Z',
+  hals:'M92 60L108 60L110 80L90 80Z',
+  brust:'M90 80C76 82 64 86 60 98L62 150L138 150L140 98C136 86 124 82 110 80Z',
+  bauch:'M62 150C66 170 66 186 59 205L141 205C134 186 134 170 138 150Z',
+  unterleib:'M59 205C53 222 55 237 63 247L100 253L137 247C145 237 147 222 141 205Z',
+  arm:'M60 98C50 102 46 114 44 132L38 198L34 246L46 248L53 198L62 145Z',
+  hand:'M34 246C28 254 28 270 36 278C42 282 48 278 49 270L46 248Z',
+  bein:'M63 247L100 253L98 330L95 404L97 420L74 420L77 404L69 330Z',
+  deco:'M72 118C78 132 94 134 99 122M128 118C122 132 106 134 101 122',
+  b:{kopf:[100,39],hals:[100,70],brust:[100,112],bauch:[100,178],unterleib:[100,226],arme:[48,170],haende:[38,262],beine:[84,340]}},
+ kind:{
+  hair:'M68 54C66 32 82 16 100 16C118 16 134 32 132 54C124 42 112 38 100 40C88 38 76 42 68 54Z',
+  kopf:'M100 22C80 22 68 38 68 58C68 80 82 94 100 94C118 94 132 80 132 58C132 38 120 22 100 22Z',
+  hals:'M92 92L108 92L109 106L91 106Z',
+  brust:'M91 106C78 108 68 112 64 122L66 166L134 166L136 122C132 112 122 108 109 106Z',
+  bauch:'M66 166C63 186 63 200 65 216L135 216C137 200 137 186 134 166Z',
+  unterleib:'M65 216C65 232 69 244 76 252L100 256L124 252C131 244 135 232 135 216Z',
+  arm:'M64 122C54 126 50 136 49 150L45 202L42 242L54 244L57 202L65 162Z',
+  hand:'M42 242C36 250 37 264 44 270C50 273 55 268 56 262L54 244Z',
+  bein:'M76 252L100 256L98 322L96 380L98 400L72 400L76 380L73 322Z',
+  deco:'M92 76Q100 82 108 76',
+  b:{kopf:[100,60],hals:[100,99],brust:[100,138],bauch:[100,191],unterleib:[100,234],arme:[52,184],haende:[46,257],beine:[86,330]}}
+};
+
+const EX=[
+ {id:'ex1',verfall:'2027-03',packungen:[{verfall:'2027-03'},{verfall:'2028-09'}],name:'Dafalgan',wirkstoffe:[{name:'Paracetamol',menge:'500 mg'}],form:'Filmtabletten',art:'Schmerz- und Fiebermittel',status:'In Anwendung',regions:['kopf','allgemein'],
+  anwendung:'Leichte bis mässig starke Schmerzen wie Kopf- oder Zahnschmerzen sowie Fieber.',
+  wirkung:'Lindert Schmerzen und senkt Fieber. Wirkt kaum entzündungshemmend und schont den Magen.'},
+ {id:'ex2',verfall:'2027-01',name:'Algifor Dolo',wirkstoffe:[{name:'Ibuprofen',menge:'400 mg'}],form:'Filmtabletten',art:'Entzündungshemmendes Schmerzmittel',status:'In Anwendung',regions:['kopf','arme','beine'],
+  anwendung:'Kopf-, Rücken-, Gelenk- und Muskelschmerzen, Menstruationsbeschwerden, Fieber.',
+  wirkung:'Hemmt die Bildung von Entzündungsstoffen. Wirkt schmerzlindernd, entzündungshemmend und fiebersenkend.'},
+ {id:'ex3',verfall:'2026-11',name:'Pantoprazol',wirkstoffe:[{name:'Pantoprazol',menge:'20 mg'}],form:'Magensaftresistente Tabletten',art:'Säurehemmer',status:'In Anwendung',regions:['bauch'],
+  anwendung:'Sodbrennen und saures Aufstossen.',
+  wirkung:'Vermindert die Bildung von Magensäure.'},
+ {id:'ex4',verfall:'2028-03',name:'Bepanthen Plus',wirkstoffe:[{name:'Dexpanthenol',menge:'50 mg/g'},{name:'Chlorhexidindihydrochlorid',menge:'5 mg/g'}],form:'Crème',art:'Wundcrème',status:'Gekauft',regions:['haut'],
+  anwendung:'Kleine Wunden, Schürfungen und Risse in der Haut.',
+  wirkung:'Unterstützt die Wundheilung und hilft gegen Infektionen.'},
+ {id:'ex5',verfall:'2027-02',name:'Triofan Rhinitis',wirkstoffe:[{name:'Xylometazolin',menge:'0,1 %'}],form:'Nasenspray',art:'Abschwellendes Nasenmittel',status:'In Anwendung',regions:['kopf'],
+  anwendung:'Verstopfte Nase bei Schnupfen.',
+  wirkung:'Lässt die Nasenschleimhaut abschwellen, die Nase wird frei.'},
+ {id:'ex6',verfall:'2027-05',name:'Algifor Junior',wirkstoffe:[{name:'Ibuprofen',menge:'100 mg/5 ml'}],form:'Sirup',art:'Fieber- und Schmerzmittel für Kinder',status:'Gekauft',regions:['kopf','hals','allgemein'],
+  anwendung:'Fieber und Schmerzen bei Kindern, etwa bei Erkältung, Halsweh oder Zahnen.',
+  wirkung:'Senkt Fieber, lindert Schmerzen und hemmt Entzündungen.'},
+ {id:'ex7',verfall:'2028-06',name:'Aspirin Cardio',wirkstoffe:[{name:'Acetylsalicylsäure',menge:'100 mg'}],form:'Filmtabletten',art:'Blutverdünner',status:'In Anwendung',regions:['brust'],
+  anwendung:'Vorbeugung von Herzinfarkt und Schlaganfall nach ärztlicher Verordnung.',
+  wirkung:'Hemmt das Verklumpen der Blutplättchen und beugt so Blutgerinnseln vor.'}
+];
+EX.push({id:'ex8',verfall:'2027-10',name:'Magnesium 375 Brausetabletten',kein:true,produktart:'Nahrungsergänzungsmittel',wirkstoffe:[{name:'Magnesium',menge:'375 mg'}],form:'Brausetabletten',status:'In Anwendung',regions:[],
+  anwendung:'Ergänzt die Versorgung mit Magnesium, z. B. bei Sport oder Muskelkrämpfen.',wirkung:'Magnesium ist wichtig für Muskeln und Nerven.'});
+
+const CAT=[
+ ['Dafalgan 500 mg','Filmtabletten','Paracetamol'],['Dafalgan 1 g','Brausetabletten','Paracetamol'],['Panadol Extra','Filmtabletten','Paracetamol, Coffein'],
+ ['Algifor Dolo forte 400','Filmtabletten','Ibuprofen'],['Algifor Junior','Sirup','Ibuprofen'],['Irfen 400','Filmtabletten','Ibuprofen'],
+ ['Voltaren Dolo 25','Tabletten','Diclofenac'],['Voltaren Dolo forte Emulgel','Gel','Diclofenac'],['Aspirin 500','Tabletten','Acetylsalicylsäure'],
+ ['Aspirin Cardio 100','Filmtabletten','Acetylsalicylsäure'],['Ponstan 500','Filmtabletten','Mefenaminsäure'],
+ ['Pantozol Control 20 mg','Magensaftresistente Tabletten','Pantoprazol'],['Rennie','Kautabletten','Calciumcarbonat, Magnesiumcarbonat'],
+ ['Imodium','Kapseln','Loperamid'],['Buscopan','Dragées','Butylscopolamin'],['Movicol','Pulver','Macrogol'],['Perenterol','Kapseln','Saccharomyces boulardii'],
+ ['Nieren- und Blasendragées S','Filmtabletten (Dragées)','pflanzliches Arzneimittel'],['Valverde Schlaf','Dragées','pflanzliches Arzneimittel'],
+ ['Prospan Hustensirup','Sirup','Efeublätter-Trockenextrakt'],['Bisolvon','Sirup','Bromhexin'],['Neo-Angin','Lutschtabletten','Amylmetacresol, Dichlorbenzylalkohol'],
+ ['Triofan Rhinitis','Nasenspray','Xylometazolin'],['Otrivin Schnupfen','Nasenspray','Xylometazolin'],
+ ['Cetirizin Mepha','Filmtabletten','Cetirizin'],['Fenistil Gel','Gel','Dimetinden'],
+ ['Bepanthen Plus','Crème','Dexpanthenol, Chlorhexidin'],['Bepanthen Wund- und Heilsalbe','Salbe','Dexpanthenol'],
+ ['Canesten','Crème','Clotrimazol'],['Lamisil','Crème','Terbinafin'],
+ ['Magnesium Diasporal 300','Granulat','Magnesium'],['Vi-De 3','Tropfen','Colecalciferol (Vitamin D3)']
+];
+
+let people=[{id:'p',typ:'person',vorname:'',an:true}],fig='p';
+let meds=[],loaded=false,hot=null,sel=null,cur=null,editId=null,mode='man',shots={P:[],B:[],V:[]},lastSrc=[];
+let db=null,uid=null,sample=null,useLocal=false;
+function fromStored(s){const p=Array.isArray(s?.personen)?s.personen.find(x=>x&&x.typ==='person'):null;return p?[{id:'p',typ:'person',vorname:String(p.vorname||'').slice(0,30),an:true}]:null}
+let setupAus=false;
+try{const l=fromStored(JSON.parse(localStorage.getItem('med.profil.v2')||'null'));if(l)people=l;setupAus=localStorage.getItem('med.setupAus')==='1';localStorage.removeItem('med.personen.v1');localStorage.removeItem('med.sex')}catch(e){}
+
+/* Helfer */
+const wst=m=>Array.isArray(m.wirkstoffe)&&m.wirkstoffe.length?m.wirkstoffe.filter(w=>w&&w.name):String(m.wirkstoff||'').split(/\s*[,;+]\s*/).filter(Boolean).map((n,i,a)=>({name:n,menge:a.length===1?(m.staerke||''):''}));
+const wName=m=>wst(m).map(w=>w.name).join(', ');
+const wFull=m=>wst(m).map(w=>[w.name,w.menge].filter(Boolean).join(' ')).join(', ');
+const line2=m=>m.kein?[m.produktart||'Kein Medikament',m.form].filter(Boolean).join(', '):([m.form,m.art].filter(Boolean).join(', ')||wName(m));
+const onP=()=>people;
+const on=()=>['person'];
+const pById=()=>people[0];
+const pName=p=>p?.vorname||'';
+const listDe=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a[a.length-1]:(a[0]||'');
+const isArch=m=>!!m.archiviert||m.status==='Abgesetzt';
+const packs=m=>Array.isArray(m.packungen)&&m.packungen.length?m.packungen:(m.verfall?[{verfall:m.verfall}]:[]);
+const minVerf=m=>packs(m).map(x=>x.verfall).filter(Boolean).sort()[0]||'';
+const allMeds=()=>(meds.length?meds:(loaded?EX:[])).filter(m=>!isArch(m));
+const shownAll=()=>allMeds();
+const shown=()=>shownAll().filter(m=>!m.kein);
+const GEN=/schmerz|fieber|grippe|erkält|infekt|entzündung/i;
+const TOP=/crème|creme|salbe|\bgel\b|emulgel|lotion|paste|pflaster|puder|tinktur|äusserlich|äußerlich|auf die haut|auftragen|einreiben/i,NOTOP=/nase|nasen|auge|augen|ohr|vagina|scheide|mund|rachen|lutsch/i;
+const SPEC=[[/kopf|migräne/i,'kopf'],[/husten|bronch|lunge|herz|brust|atem/i,'brust'],[/magen|sodbrennen|darm|verdau|durchfall|verstopfung|übelkeit|bauchschmerz|blähung/i,'bauch'],[/niere|blase|harn|scheide|vagina|prostata/i,'unterleib'],[/gelenk|muskel|rücken|prellung|verstauch|zerrung|sport/i,'arme'],[/gelenk|muskel|rücken|prellung|verstauch|zerrung|sport|knie/i,'beine']];
+const ORG=[['augen',/augentropfen|augensalbe|augengel|augenspül|auge|augen|bindehaut|lider?\b|tränen/i,/augen|ophtal|okular/i],
+ ['nase',/nase|nasen|schnupfen|rhinitis|nebenhöhl|sinusitis/i,/nasen|nasal|rhin/i],
+ ['ohren',/\bohr|ohren|gehörgang|ohrenschmalz|mittelohr/i,/ohren|otic|otal/i],
+ ['mund',/\bmund|mundhöhle|mundschleimhaut|zahnfleisch|zahnen|aphthe|lippe|herpes labialis|mundgeruch|zahnpflege|\bhals|rachen|halsweh|schluckbeschw|heiser|kehlkopf|mandel/i,/mundspül|mundspray|mundgel|lutsch|zahn|hals|rachen|gurgel/i]];
+function orgOf(m,regs){
+ const ff=[m.form,m.name].join(' '),an=String(m.anwendung||'').replace(/[\wäöüÄÖÜ]*(schmerz|weh)[\wäöü]*/gi,' ').replace(/[\wäöüÄÖÜ]+-(?=[,\s])/g,' ');
+ const sys=GEN.test([m.name,m.art].join(' '))&&!/tropfen|spray|salbe|gel\b|spülung/i.test(String(m.form||''));
+ const r=ORG.filter(([k,re,fr])=>fr.test(ff)||re.test(ff)||(!sys&&re.test(an))).map(x=>x[0]);
+ return r.length||sys?r:ORG.map(x=>x[0]).filter(k=>(regs||[]).includes(k));
+}
+function fixRegs(m,regs){
+ const txt=[m.name,m.anwendung].join(' ');let r=[...new Set((regs||[]).map(x=>x==='hals'?'mund':x).filter(x=>RN[x]))];
+ if(/niere|blase|harnweg/i.test(m.name+' '+(m.anwendung||'')))return ['unterleib'];
+ const og=orgOf(m,r);if(og.length)return og;
+ r=r.filter(x=>!ORG.some(o=>o[0]===x));
+ const top=[m.form,m.name,m.anwendung,m.dosierung].join(' ');
+ if((TOP.test(top)||r.includes('haut'))&&!NOTOP.test([m.form,m.name].join(' ')))return ['haut'];
+ r=r.filter(x=>x!=='haut');
+ if(GEN.test([m.name,m.art,m.anwendung].join(' ')))return ['allgemein'];
+ for(const [re,k] of SPEC)if(re.test(txt)&&!r.includes(k))r.push(k);
+ r=r.filter(x=>x!=='allgemein');
+ return r;
+}
+const regsOf=m=>fixRegs(m,m.regions);
+const forReg=r=>shown().filter(m=>regsOf(m).includes(r));
+const active=m=>!isArch(m);
+
+/* Figur */
+function drawFigure(){
+ const B=BODY.person,svg=$('figure');
+ const P=(id,d)=>`<path class="r" data-r="${id}" d="${d}"/>`;
+ let h='';
+ if(B.hair)h+=`<path class="hair" d="${B.hair}"/>`;
+ h+=P('kopf',B.kopf)+P('hals',B.hals)+P('arme',B.arm)+P('arme',mir(B.arm))+P('haende',B.hand)+P('haende',mir(B.hand))
+   +P('beine',B.bein)+P('beine',mir(B.bein))+P('unterleib',B.unterleib)+P('bauch',B.bauch)+P('brust',B.brust)
+   +(B.deco?`<path class="deco" d="${B.deco}"/>`:'');
+ const LB={kopf:'Kopf',hals:'Hals & Mund',brust:'Brust',bauch:'Bauch',unterleib:'Unterleib',arme:'Arme',haende:'Hände',beine:'Beine'};
+ for(const [r,[x,y]] of Object.entries(B.b)){const n=forReg(r).length;if(n){const left=x<95,below=r==='haende';h+=`<g class="badge"><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y}">${n}</text></g><text class="lbl" x="${below?x+2:left?x-12:x+12}" y="${below?y+22:y+3.5}" text-anchor="${below?'middle':left?'end':'start'}">${LB[r]}</text>`}}
+ svg.innerHTML=h;
+ svg.querySelectorAll('.r').forEach(p=>{const r=p.dataset.r;p.classList.toggle('has',forReg(r).length>0);p.classList.toggle('hot',r===(hot||sel))});
+ const SIDE=[['augen','Augen','Augentropfen, Augensalben'],['nase','Nase','Nasensprays, Nasentropfen, Schnupfen'],['ohren','Ohren','Ohrentropfen'],['mund','Mund, Hals & Zähne','Mund, Rachen, Zahnfleisch, Lippen'],['allgemein','Schmerzen, Fieber, Grippe & Infekte','Wirkt im ganzen Körper'],['haut','Haut – äusserlich anwendbar','Crèmes, Salben, Gels, Pflaster']];
+ const sd=SIDE.map(([k,t,sub])=>[t,sub,forReg(k)]).filter(x=>x[2].length),wm=sd.flatMap(x=>x[2]);$('whole').hidden=!wm.length;$('figwrap').classList.toggle('side',!!wm.length);
+ $('whole').innerHTML=SIDE.filter(([k])=>forReg(k).length).map(([k,t,sub])=>`<button class="sr" data-r="${k}" aria-pressed="${sel===k}" title="${sub}"><i>${forReg(k).length}</i><span>${t}</span></button>`).join('');
+  $('chips').innerHTML='';
+ $('chiphelp').hidden=true;$('chiphelp').textContent='Ganzer Körper: Mittel ohne bestimmtes Körperteil, z. B. gegen Fieber, Schmerzen an wechselnden Stellen, Allergien oder Vitamine.';
+ $('figsw').innerHTML='';$('figLbl').textContent='Mit dem Finger über den Körper fahren';
+}
+function markHot(){document.querySelectorAll('#figure .r,#chips .chip').forEach(p=>p.classList.toggle('hot',p.dataset.r===(hot||sel)));document.querySelectorAll('#whole .sr').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===sel))}
+
+/* Keine Wechselwirkungsprüfung: Die App ist kein Medizinprodukt. */
+let wx={},wxDis={},wxTouched={},wxBusy=false;
+const activeW=()=>[],unchecked=()=>[];
+function renderWx(){}
+async function checkWx(){}
+function markSeen(){}
+
+/* Listen */
+const chev='<svg width="14" height="24" viewBox="0 0 14 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l8 9-8 9"/></svg>';
+function renderList(){
+ const ms=sel?forReg(sel):shown();
+ $('listTitle').textContent=sel?RN[sel]:'Alle Medikamente';
+ $('showAll').hidden=!sel;
+ $('demo').hidden=!(loaded&&!meds.length);
+ $('list').innerHTML=!loaded?'<div class="empty"><span class="spin"></span>Lade deine Medikamente…</div>':
+  ms.length?ms.map(m=>`<button class="row" data-id="${esc(m.id)}" aria-current="${m.id===cur}"><span class="t"><b>${esc(m.name)}</b><small>${esc(line2(m))}</small></span>${chev}</button>`).join('')
+  :`<div class="empty">${sel?`Für ${esc(RN[sel])} ist noch kein Medikament erfasst.`:'Noch kein Medikament erfasst.'}</div>`;
+}
+const MON=['Jan.','Feb.','März','Apr.','Mai','Juni','Juli','Aug.','Sept.','Okt.','Nov.','Dez.'];
+function parseVerf(s){
+ s=String(s||'').trim();if(!s)return '';
+ const ok=(y,mo)=>mo>=1&&mo<=12&&y>=2000&&y<2100?y+'-'+String(mo).padStart(2,'0'):null;
+ let m=s.match(/^(\d{4})[-./ ](\d{1,2})/);if(m)return ok(+m[1],+m[2]);
+ m=s.match(/^(?:\d{1,2}[./ ])?(\d{1,2})[./ -](\d{2}|\d{4})$/);if(m){let y=+m[2];if(y<100)y+=2000;return ok(y,+m[1])}
+ return null;
+}
+const fmtVerf=v=>{const [y,m]=v.split('-');return MON[m-1]+' '+y};
+const toInput=v=>v?v.split('-').reverse().join('.'):'';
+function expInfo(v){
+ if(!v||!/^\d{4}-\d{2}$/.test(v))return null;
+ const [y,m]=v.split('-').map(Number),d=new Date(),months=(y-d.getFullYear())*12+(m-1-d.getMonth());
+ if(months<0)return {c:'bad',t:'Abgelaufen'};
+ if(months===0)return {c:'bad',t:'Läuft diesen Monat ab'};
+ if(months<=3)return {c:'soon',t:'In '+months+(months===1?' Monat':' Monaten')};
+ return {c:'ok',t:months<24?'In '+months+' Monaten':'In '+Math.floor(months/12)+' Jahren'};
+}
+let expZu=false;try{expZu=localStorage.getItem('med.expZu')==='1'}catch(e){}
+$('expTog').onclick=()=>{expZu=!expZu;try{localStorage.setItem('med.expZu',expZu?'1':'0')}catch(e){}renderExp()};
+function renderExp(){
+ const el=$('exp');$('expBody').hidden=expZu;$('expTog').textContent=expZu?'Einblenden':'Ausblenden';$('expTog').setAttribute('aria-expanded',!expZu);
+ {const n=shownAll().flatMap(m=>packs(m)).filter(x=>{const i=expInfo(x.verfall);return i&&i.c!=='ok'}).length;$('expH').textContent=expZu&&n?`Ablaufdaten (${n} bald fällig)`:'Ablaufdaten'}
+ if(!loaded){el.innerHTML='';return}
+ const rows=shownAll().flatMap(m=>{const pk=packs(m);return pk.length?pk.map((x,i)=>({m,v:x.verfall||'',n:pk.length>1?i+1:0})):m.ohneVerfall?[]:[{m,v:'',n:0}]}).sort((a,b)=>(a.v||'9999').localeCompare(b.v||'9999'));
+ if(!rows.length){el.innerHTML='<div class="empty">Noch keine Medikamente für diese Auswahl.</div>';return}
+ el.innerHTML=rows.map(({m,v,n})=>{const i=expInfo(v);return `<button class="row" data-id="${esc(m.id)}" data-nov="${v?'':'1'}"><span class="t"><b>${esc(m.name)}${n?` · Packung ${n}`:''}</b><small>${esc(line2(m))}</small></span><span class="due ${i?i.c:'ok'}">${i?esc(fmtVerf(v)):'Kein Datum'}<small>${i?esc(i.t):'Bitte nachtragen'}</small></span></button>`}).join('');
+}
+const HK={foto:'Foto der Packung, automatisch ausgelesen',zettel:'Foto des Beipackzettels, automatisch ausgelesen',liste:'Auswahlliste der App',manuell:'Deine eigene Eingabe',online:'Online-Packungsbeilage bzw. Herstellerangaben',ki:'Zusammenfassung durch KI ohne Online-Quelle',beispiel:'Beispieldaten der App, keine echte Packungsbeilage'};
+function herkOf(m){
+ if(m.id.startsWith('ex'))return ['beispiel'];
+ const h=[...new Set([].concat(m.herkunft||[]).filter(k=>HK[k]))];
+ if((m.quellen||[]).some(q=>/^https:\/\//.test(q.url||''))&&!h.includes('online'))h.push('online');
+ return h;
+}
+function herkHtml(m,src){
+ const h=herkOf(m);
+ return `<div class="herk"><h4>Herkunft der Angaben</h4><p>${h.length?esc(listDe(h.map(k=>HK[k]))):'In der App erfasst, genaue Herkunft nicht gespeichert'}.</p>${src.length?`<ul>${src.map(q=>`<li><a href="${esc(q.url)}" target="_blank" rel="noopener">${esc(q.title||q.url)}</a></li>`).join('')}</ul>`:''}<p class="sm">Die Angaben sind zusammengefasst und können unvollständig sein. Massgebend ist der Beipackzettel.</p></div>`;
+}
+function renderDetail(){
+ const m=shownAll().find(x=>x.id===cur)||meds.find(x=>x.id===cur&&isArch(x)),d=$('detail'),ar=m&&isArch(m);
+ $('more').hidden=!!m&&!isArch(m);
+ if(!m||isArch(m)){d.hidden=true;return}
+ d.innerHTML=detailHtml(m);d.hidden=false;
+}
+function detailHtml(m){
+ const L=a=>(a||[]).filter(Boolean),ul=a=>`<ul>${L(a).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ const blk=(t,v,cls='')=>v&&(Array.isArray(v)?L(v).length:String(v).trim())?`<div class="blk ${cls}"><h4>${t}</h4>${Array.isArray(v)?ul(v):`<p>${esc(v)}</p>`}</div>`:'';
+ const ar=isArch(m),demo=m.id.startsWith('ex'),pk=packs(m);
+ const src=(m.quellen||[]).filter(q=>/^https:\/\//.test(q.url||''));
+ return `<div class="dhead"><h3>${esc(m.name)}</h3><button class="back" id="dBack">Schliessen</button></div>
+  <div class="meta">${esc([wFull(m),m.form,m.art].filter(Boolean).join(' · '))}</div>
+  ${herkHtml(m,src)}
+  ${m.kein?`<div class="alert mid" style="margin-top:10px"><h4>Kein Medikament</h4><p>${m.produktart?esc(m.produktart)+'.':'Dieses Produkt ist kein Arzneimittel.'} Es erscheint nicht in der Körpergrafik.</p></div>`:''}
+  <div class="facts"><span class="${ar||m.status!=='In Anwendung'&&m.status?'':'on'}"><b>Status:</b> ${ar?'Archiviert':esc(m.status||'In Anwendung')}</span></div>
+  <div class="blk"><h4>${pk.length>1?pk.length+' Packungen':'Verfalldatum'}</h4>${pk.length?`<div class="pks">${pk.map((x,n)=>{const i=expInfo(x.verfall);return `<div class="pk ${i?i.c:''}"><span>${pk.length>1?'Packung '+(n+1):'Packung'}</span><span>${i?esc(fmtVerf(x.verfall))+' · <em>'+esc(i.t)+'</em>':'Kein Datum'}</span></div>`}).join('')}</div>`:'<p>Nicht erfasst</p>'}</div>
+  ${blk('Anwendungsbereich laut Quelle',m.anwendung)}${blk('Wirkung laut Quelle',m.wirkung)}
+  ${demo?'':`<div class="actions">${ar?'<button class="btn ghost" id="dRest">Wiederherstellen</button>':'<button class="btn ghost" id="dEdit">Bearbeiten</button><button class="btn ghost" id="dArch">Archivieren</button>'}<button class="btn ghost" id="dDel">Löschen</button></div>
+  ${ar?'':'<p style="font-size:13px;color:var(--ink2);margin:8px 0 0">Archivieren: nicht mehr benötigt, bleibt aber im Archiv unten gespeichert.</p>'}
+  <div class="confirm" id="dConf">Dieses Medikament wirklich löschen?<div class="actions"><button class="btn danger" id="dYes">Ja, löschen</button><button class="btn ghost" id="dNo">Abbrechen</button></div></div>`}`;
+}
+let keinZu=false;try{keinZu=localStorage.getItem('med.keinZu')==='1'}catch(e){}
+function renderKein(){
+ const ks=shownAll().filter(m=>m.kein);$('keinWrap').hidden=!ks.length;
+ $('keinBody').hidden=keinZu;$('keinTog').textContent=keinZu?'Einblenden':'Ausblenden';$('keinTog').setAttribute('aria-expanded',!keinZu);$('keinH').textContent=keinZu?`Kein Medikament (${ks.length})`:'Kein Medikament';
+ $('kein').innerHTML=ks.map(m=>`<button class="row" data-id="${esc(m.id)}" aria-current="${m.id===cur}"><span class="t"><b>${esc(m.name)}</b><small>${esc([m.produktart||'Kein Medikament',m.form].filter(Boolean).join(', '))}</small></span>${chev}</button>`).join('');
+}
+function renderArch(){
+ const ar=meds.filter(isArch).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+ $('archSum').textContent=`Archiv (${ar.length})`;$('archTabLbl').textContent=ar.length?`Archiv (${ar.length})`:'Archiv';
+ const am=ar.find(x=>x.id===archCur);$('archDetail').hidden=!am;if(am)$('archDetail').innerHTML=detailHtml(am);
+ $('arch').innerHTML=!ar.length?'<div class="empty">Das Archiv ist leer. Über «Archivieren» bei einem Medikament landet es hier.</div>':ar.map(m=>`<button class="row ar" data-id="${esc(m.id)}" aria-current="${m.id===archCur}"><span class="t"><b>${esc(m.name)}</b><small>${esc(line2(m))}</small></span>${chev}</button>`).join('');
+}
+function renderAll(){drawFigure();renderWx();renderList();renderKein();renderDetail();renderExp();renderArch()}
+
+/* Profil */
+function syncPers(){
+ const v=people[0].vorname;$('hello').hidden=!v;$('hello').textContent=v?'Hallo '+v:'';
+ $('setup').hidden=!!v||setupAus;
+}
+function drawPList(){$('pVor').value=people[0].vorname}
+let tab='Home';
+function showTab(t){tab=t;for(const k of['Home','Pers','Arch'])$('tab'+k).hidden=k!==t;document.querySelectorAll('.tabbar button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(t==='Pers')drawPList();if(t==='Arch'){archCur=null;renderArch()}scrollTo({top:0})}
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)});
+$('setupGo').onclick=()=>{showTab('Pers');setTimeout(()=>$('pVor').focus(),50)};
+$('setupNo').onclick=()=>{setupAus=true;try{localStorage.setItem('med.setupAus','1')}catch(e){}syncPers()};
+let persR=null;const persChanged=()=>{savePers();clearTimeout(persR);persR=setTimeout(()=>{syncPers();renderAll()},300)};
+$('pVor').addEventListener('input',e=>{people[0].vorname=e.target.value.trim().slice(0,30);persChanged()});
+$('pDel').onclick=()=>{people[0].vorname='';$('pVor').value='';persChanged()};
+let persT=null;
+function savePers(){
+ try{localStorage.setItem('med.profil.v2',JSON.stringify({personen:people}))}catch(e){}
+ clearTimeout(persT);persT=setTimeout(()=>{if(db&&uid)saveDoc('_profil',{id:'_profil',personen:people}).catch(()=>{})},700);
+}
+
+/* Finger über den Körper */
+const tip=$('tip'),fg=$('figure');
+function regAt(x,y){const e=document.elementFromPoint(x,y);const r=e&&e.closest?(e.closest('#figure [data-r],#chips [data-r]')?.dataset.r||null):null;return r==='hals'?'mund':r}
+function showTip(r,x,y){
+ if(!r){tip.classList.remove('on');return}
+ const ms=forReg(r);
+ tip.innerHTML=`<b>${esc(RN[r])}</b>${ms.length?ms.map(m=>`<span>${esc(m.name)}</span>`).join(''):'<span>Keine Medikamente</span>'}`;
+ tip.style.left=Math.min(Math.max(x,130),innerWidth-130)+'px';tip.style.top=Math.max(y,90)+'px';tip.classList.add('on');
+}
+let dragging=false;
+fg.addEventListener('pointerdown',e=>{dragging=true;move(e)});
+fg.addEventListener('pointermove',e=>{if(dragging||e.pointerType==='mouse')move(e)});
+function move(e){const r=regAt(e.clientX,e.clientY);if(r!==hot){hot=r;markHot()}showTip(r,e.clientX,e.clientY)}
+function end(e){
+ if(!dragging)return;
+ const r=regAt(e.clientX,e.clientY);
+ if(r){sel=r;cur=null;renderList();renderDetail();$('listTitle').scrollIntoView({behavior:'smooth',block:'start'})}
+ dragging=false;hot=null;markHot();tip.classList.remove('on');
+}
+addEventListener('pointerup',end);addEventListener('pointercancel',end);
+fg.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!dragging){hot=null;markHot();tip.classList.remove('on')}});
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;sel=c.dataset.r;cur=null;markHot();renderList();renderDetail()});
+$('whole').addEventListener('click',e=>{const b=e.target.closest('.sr');if(!b)return;sel=sel===b.dataset.r?null:b.dataset.r;cur=null;markHot();drawFigure();renderList();renderDetail();if(sel)$('listTitle').scrollIntoView({behavior:'smooth',block:'start'})});
+$('showAll').onclick=()=>{sel=null;markHot();renderList()};
+const openMed=id=>{cur=cur===id?null:id;if(cur)markSeen(cur);renderList();renderDetail();if(cur)$('detail').scrollIntoView({behavior:'smooth',block:'start'})};
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)openMed(b.dataset.id)});
+$('exp').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;const m=shownAll().find(x=>x.id===b.dataset.id);if(!m)return;if(b.dataset.nov&&!m.id.startsWith('ex')){openDlg('man',m);setTimeout(()=>{const i=[...document.querySelectorAll('#pkList input')].find(x=>!x.value);(i||$('pkAdd')).focus()},80);return}sel=null;markHot();openMed(m.id)});
+let archCur=null;
+function onDetailClick(e){
+ const id=e.target.id,box=e.currentTarget;
+ if(id==='dBack'){if(box.id==='archDetail'){archCur=null;renderArch()}else{cur=null;renderList();renderDetail()}return}
+ if(box.id==='archDetail')cur=archCur;
+ if(id==='dEdit')openDlg('man',meds.find(x=>x.id===cur));
+ if(id==='dDel')box.querySelector('.confirm').classList.add('on');
+ if(id==='dNo')box.querySelector('.confirm').classList.remove('on');
+ if(id==='dYes'){removeMed(cur);archCur=null}
+ if(id==='dArch'||id==='dRest'){const m=meds.find(x=>x.id===cur);if(m){const n={...m,archiviert:id==='dArch',status:m.status==='Abgesetzt'?'Gekauft':m.status,updated:Date.now()};saveMed(n).then(()=>{cur=null;archCur=null;renderAll()}).catch(e=>alertMsg('Speichern fehlgeschlagen: '+(e?.message||e)))}}
+}
+$('detail').addEventListener('click',onDetailClick);$('archDetail').addEventListener('click',onDetailClick);
+const alertMsg=t=>{$('store').textContent=t};
+let dl=null;
+function lastDay(v){const [y,m]=v.split('-').map(Number);return new Date(y,m,0)}
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,c=>'\\'+c).replace(/\n/g,'\\n');
+function buildIcs(){
+ const now=new Date(),stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),ev=[];
+ for(const m of meds.filter(x=>!isArch(x))){const pk=packs(m);pk.forEach((x,i)=>{if(!x.verfall)return;const d=lastDay(x.verfall),e=new Date(d);e.setDate(e.getDate()+1);
+  const t=`${m.name}${pk.length>1?' (Packung '+(i+1)+')':''} läuft ab`;
+  ev.push(['BEGIN:VEVENT',`UID:${m.id}-${i}-${x.verfall}@meine-medikamente`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(e)}`,`SUMMARY:${icsEsc(t)}`,`DESCRIPTION:${icsEsc('Verwendbar bis '+fmtVerf(x.verfall)+'. Abgelaufene Medikamente in die Apotheke zurückbringen.')}`,
+   'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P30D',`DESCRIPTION:${icsEsc(t+' in 30 Tagen')}`,'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT9H',`DESCRIPTION:${icsEsc(t+' heute')}`,'END:VALARM','END:VEVENT'].join('\r\n'))})}
+ return ev.length?['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Meine Medikamente//DE','CALSCALE:GREGORIAN','X-WR-CALNAME:Ablaufdaten Medikamente',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n':'';
+}
+$('ics').onclick=async()=>{
+ const st=$('icsSt');st.className='status';
+ if(!meds.length){st.textContent='Erfasse zuerst eigene Medikamente mit Verfalldatum.';return}
+ const data=buildIcs();if(!data){st.textContent='Keines deiner Medikamente hat ein Verfalldatum.';return}
+ if(!dl){st.className='status err';st.textContent='Speichern ist hier nicht verfügbar. Öffne die App in claude.ai im Browser oder in der Claude-App.';return}
+ try{await dl.save({filename:'Ablaufdaten-Medikamente.ics',data});st.textContent='Gespeichert. Öffne die Datei, um die Termine in deinen Kalender zu übernehmen. Lädst du sie später erneut, werden die Termine aktualisiert.'}
+ catch(e){st.className='status err';st.textContent=e?.code==='declined'?'Abgebrochen.':e?.code==='host_unavailable'?'Diese App kann hier keine Dateien speichern. Öffne sie im Browser oder am Computer.':'Speichern fehlgeschlagen: '+(e?.message||e?.code||'unbekannt')}
+};
+$('keinTog').onclick=()=>{keinZu=!keinZu;try{localStorage.setItem('med.keinZu',keinZu?'1':'0')}catch(e){}renderKein()};
+$('kein').addEventListener('click',e=>{const b=e.target.closest('.row');if(b){openMed(b.dataset.id);renderKein()}});
+$('arch').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;archCur=archCur===b.dataset.id?null:b.dataset.id;renderArch();if(archCur)$('archDetail').scrollIntoView({behavior:'smooth',block:'start'})});
+
+/* Dialog */
+$('fRegs').innerHTML=REG.map(([k,n])=>`<label><input type="checkbox" id="rg_${k}" value="${k}">${n}</label>`).join('');
+const F={fName:'name',fForm:'form',fArt:'art',fPa:'produktart',fAnw:'anwendung',fWirkung:'wirkung'};
+let herk=new Set();
+function wRow(w={}){const d=document.createElement('div');d.className='wrow';d.innerHTML='<input type="text" class="wn" aria-label="Wirkstoff" placeholder="z. B. Paracetamol"><input type="text" class="wm" aria-label="Menge" placeholder="z. B. 500 mg"><button type="button" aria-label="Wirkstoff entfernen">×</button>';d.querySelector('.wn').value=w.name||'';d.querySelector('.wm').value=w.menge||'';d.querySelector('button').onclick=()=>{d.remove();if(!$('wList').children.length)$('wList').append(wRow())};return d}
+function setW(list){$('wList').replaceChildren(...(list.length?list:[{}]).map(wRow))}
+const getW=()=>[...$('wList').children].map(r=>({name:r.querySelector('.wn').value.trim(),menge:r.querySelector('.wm').value.trim()})).filter(w=>w.name);
+$('wAdd').onclick=()=>{const r=wRow();$('wList').append(r);r.querySelector('.wn').focus()};
+function pkRow(v=''){const d=document.createElement('div');d.className='pkrow';d.innerHTML='<span></span><input type="text" inputmode="decimal" placeholder="MM.JJJJ" aria-label="Verfalldatum"><button type="button" aria-label="Packung entfernen">×</button>';d.querySelector('input').value=v?toInput(v):'';d.querySelector('button').onclick=()=>{d.remove();if(!$('pkList').children.length)$('pkList').append(pkRow());numPk()};return d}
+function numPk(){[...$('pkList').children].forEach((r,i,a)=>r.querySelector('span').textContent=a.length>1?'Packung '+(i+1):'Packung')}
+function setPk(list){setNoV(false);$('pkList').replaceChildren(...(list.length?list:[{}]).map(x=>pkRow(x.verfall||'')));numPk()}
+$('pkAdd').onclick=()=>{const r=pkRow();$('pkList').append(r);numPk();r.querySelector('input').focus()};
+function setNoV(on){$('fNoV').checked=on;$('pkBox').hidden=on;if(on){$('verfHint').textContent='';$('verfHint').className='status'}}
+$('fNoV').onchange=()=>setNoV($('fNoV').checked);
+const hintV=t=>{if($('fNoV').checked)return false;$('verfHint').className='status err';$('verfHint').textContent=t;return true};
+function setFirstEmptyPk(v){if($('fNoV').checked)setNoV(false);const i=[...$('pkList').querySelectorAll('input')].find(x=>!x.value.trim());if(i)i.value=toInput(v);else{const r=pkRow(v);$('pkList').append(r);numPk()}}
+$('fKein').onchange=()=>{$('fPaWrap').hidden=!$('fKein').value};
+function fill(m){
+ for(const [i,k] of Object.entries(F))$(i).value=m?.[k]||'';
+ $('fStatus').value=m?.status==='Gekauft'?'Gekauft':'In Anwendung';setPk(m?packs(m):[]);$('verfHint').textContent='';delete $('verfHint').dataset.asked;setNoV(!!m?.ohneVerfall&&!packs(m).length);
+ REG.forEach(([k])=>$('rg_'+k).checked=!!m?.regions?.includes(k));
+ setW(m?wst(m):[]);
+ lastSrc=m?.quellen||[];$('fKein').value=m?.kein?'1':'';$('fPaWrap').hidden=!m?.kein;
+}
+function merge(v){
+ const cur={};for(const [i,k] of Object.entries(F))cur[k]=$(i).value.trim();
+ for(const [i,k] of Object.entries(F))if(v[k]&&(k!=='name'||!cur.name))$(i).value=v[k];
+ const w=[].concat(v.wirkstoffe||[]).filter(x=>x&&x.name).map(x=>({name:String(x.name),menge:String(x.menge||'')}));
+ if(w.length&&w.length>=getW().length)setW(w);
+ const vf=parseVerf(v.verfall);if(vf)setFirstEmptyPk(vf);
+ const rg=fixRegs({name:$('fName').value,art:$('fArt').value,anwendung:$('fAnw').value,wirkung:$('fWirkung').value,form:$('fForm').value},[].concat(v.regions||[]));if(rg.length)REG.forEach(([k])=>$('rg_'+k).checked=rg.includes(k));
+ if(v.kein!=null||v.typ){const k=v.kein===true||v.typ==='kein_medikament';$('fKein').value=k?'1':'';$('fPaWrap').hidden=!k;if(k&&v.produktart)$('fPa').value=String(v.produktart)}
+ if(v.quellen?.length)lastSrc=[].concat(v.quellen).filter(q=>q&&/^https:\/\//.test(q.url||'')).slice(0,4).map(q=>({url:String(q.url),title:String(q.title||'')}));
+}
+function openDlg(md,m){
+ mode=md;editId=m&&!m.id.startsWith('ex')?m.id:null;$('batch').hidden=true;batchIdx=null;$('camTop').hidden=false;
+ $('dlgT').textContent=editId?'Medikament bearbeiten':'Medikament hinzufügen';
+ $('camBox').hidden=md!=='cam';$('listBox').hidden=md!=='list';$('form').hidden=md==='list';
+ $('formH').textContent=md==='man'?'Angaben':'2. Angaben prüfen';
+ fill(m);if(!m&&sel)$('rg_'+sel).checked=true;
+ herk=new Set(editId?[...herkOf(m),'manuell']:[md==='cam'?'foto':md==='list'?'liste':'manuell']);
+ for(const s of['st','st2','st3'])$(s).textContent='';
+ if(md==='list'){$('q').value='';drawCat()}
+ $('ov').classList.add('on');document.body.style.overflow='hidden';
+ setTimeout(()=>(md==='cam'?$('fP'):md==='list'?$('q'):$('fName')).focus(),50);
+}
+function closeDlg(){$('batch').hidden=true;batch=[];batchIdx=null;$('ov').classList.remove('on');document.body.style.overflow='';clearShots()}
+$('tCam').onclick=()=>openDlg('cam');$('tList').onclick=()=>openDlg('list');$('tMan').onclick=()=>openDlg('man');
+$('dlgX').onclick=closeDlg;$('cancel').onclick=closeDlg;
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('helpOv').classList.contains('on')){closeHelp();return}if(e.key==='Escape'&&$('ov').classList.contains('on'))closeDlg()});
+function openHelp(){$('helpOv').classList.add('on');document.body.style.overflow='hidden';$('help').scrollTop=0;$('helpX').focus()}
+function closeHelp(){$('helpOv').classList.remove('on');document.body.style.overflow='';$('helpBtn').focus()}
+$('helpBtn').onclick=openHelp;$('helpX').onclick=closeHelp;$('helpOv').addEventListener('click',e=>{if(e.target.id==='helpOv')closeHelp()});
+
+/* Auswahlliste */
+function drawCat(){
+ const q=$('q').value.trim().toLowerCase();
+ const hits=CAT.filter(c=>!q||c.join(' ').toLowerCase().includes(q)).slice(0,40);
+ $('cat').innerHTML=(q&&!CAT.some(c=>c[0].toLowerCase()===q)?`<button data-n="${esc($('q').value.trim())}" data-f="" data-w=""><b>«${esc($('q').value.trim())}» übernehmen</b><small>Als neues Medikament erfassen</small></button>`:'')
+  +hits.map(c=>`<button data-n="${esc(c[0])}" data-f="${esc(c[1])}" data-w="${esc(c[2])}"><b>${esc(c[0])}</b><small>${esc(c[1]+', '+c[2])}</small></button>`).join('');
+}
+$('q').addEventListener('input',drawCat);
+$('cat').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const n=b.dataset.n,f=b.dataset.f,w=b.dataset.w;
+ fill(null);$('fName').value=n;$('fForm').value=f;
+ if(/pflanzlich/i.test(w))$('fArt').value='pflanzliches Arzneimittel';else setW(w.split(/\s*,\s*/).filter(Boolean).map(x=>({name:x,menge:''})));
+ $('listBox').hidden=true;$('form').hidden=false;herk.add('liste');
+ if(hintV('Bitte das Verfalldatum von der Packung eintragen (steht meist hinter «EXP»). Hast du mehrere Packungen, tippe auf «+ Weitere Packung». Ohne Datum: Häkchen bei «Ohne Verfalldatum erfassen».')){const pi=$('pkList').querySelector('input');pi.focus();pi.scrollIntoView({block:'center'})}
+});
+
+const nm=s=>String(s||'').toLowerCase().replace(/[^a-zäöüé0-9]+/g,' ').trim();
+const sameMed=(m,x)=>!isArch(m)&&nm(m.name)===nm(x.name);
+let batch=[],batchIdx=null;
+const errMsg=(e,p)=>e?.code==='rate_limited'?'Gerade zu viele Anfragen, bitte später nochmals versuchen.':e?.code==='not_granted'?'Das wurde nicht erlaubt. Du kannst die Angaben manuell eingeben.':p+': '+(e?.message||'unbekannter Fehler');
+
+const JSON_SPEC=`Antworte nur mit JSON in genau dieser Form:
+{"name":"Handelsname","typ":"arzneimittel oder kein_medikament (z. B. Nahrungsergänzung, Pflegeprodukt, Medizinprodukt)","produktart":"bei kein_medikament die Produktart, sonst leer","wirkstoffe":[{"name":"Wirkstoff","menge":"Menge pro Einheit"}],"form":"Darreichungsform, z. B. Filmtabletten (Dragées)","art":"Art, z. B. pflanzliches Arzneimittel oder Schmerzmittel","anwendung":"Anwendungsbereich laut Packungsbeilage in 1-2 sachlichen Sätzen, ohne Empfehlungen oder Warnungen","wirkung":"Wirkungsweise laut Packungsbeilage in 1-2 sachlichen Sätzen, ohne Empfehlungen oder Warnungen","regions":["Körperbereiche, für die das Mittel dient, nur aus: ${REG.map(r=>r[0]).join(', ')}. augen, nase, ohren oder mund, wenn das Mittel laut Beschreibung dort angewendet wird oder dort wirkt (z. B. Augentropfen = augen, Nasenspray oder Schnupfen = nase, Ohrentropfen = ohren, Mundspülung, Zahnfleisch, Hals- oder Rachenmittel = mund). haut für alles, was äusserlich auf die Haut aufgetragen wird (Crème, Salbe, Gel, Pflaster). allgemein für Mittel gegen Schmerzen, Fieber, Grippe und Infekte, die keinem dieser Bereiche zugeordnet sind. Sonst das konkrete Körperteil wählen (z. B. Kopfschmerzen = kopf, Blase = unterleib, Halsweh = mund)."]}
+Liste alle Wirkstoffe einzeln mit ihrer Menge auf (keine Hilfsstoffe).`;
+
+/* Fotos */
+function shrink(file,max=1600){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('Bild')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Bild konnte nicht gelesen werden'))};im.src=u})}
+async function addShots(k,input){
+ for(const f of input.files){if(k==='P'&&shots.P.length>=2){$('st').className='status err';$('st').textContent='Höchstens 2 Fotos der Packung (Vorder- und Rückseite). Für ein weiteres Medikament speichere zuerst dieses.';break}try{shots[k].push(await shrink(f,1600))}catch(e){$('st').className='status err';$('st').textContent=e.message}}
+ input.value='';drawShots();
+}
+function drawShots(){
+ for(const k of['P','B','V'])$('th'+k).replaceChildren(...shots[k].map(b=>{const i=new Image();i.src=URL.createObjectURL(b);i.alt='';return i}));
+ $('bLbl').textContent=shots.B.length?`Beipackzettel: ${shots.B.length} Seite${shots.B.length===1?'':'n'}, tippen für nächste`:'Beipackzettel';
+ $('pLbl').textContent=shots.P.length===1?'Packung: 1 Foto, tippen für Rückseite':shots.P.length?'Packung: 2 Fotos':'Packung';
+ $('read').disabled=!(shots.P.length+shots.B.length+shots.V.length);
+}
+function clearShots(){shots={P:[],B:[],V:[]};drawShots()}
+$('fP').onchange=e=>addShots('P',e.target);$('fB').onchange=e=>addShots('B',e.target);$('fV').onchange=e=>addShots('V',e.target);
+$('clearShots').onclick=clearShots;
+$('read').onclick=async()=>{
+ const st=$('st');st.className='status';
+ if(!sample){st.className='status err';st.textContent='Das automatische Auslesen ist hier nicht verfügbar. Bitte die Angaben unten manuell eingeben.';return}
+ $('read').disabled=true;st.innerHTML='<span class="spin"></span>Fotos werden gelesen…';
+ try{
+  const lim=await sample.limits();
+  if(!lim?.images)throw{message:'Bilder können hier nicht ausgewertet werden.'};
+  const leaflet=shots.B.length>0,mx=Math.max(1,lim.images.maxCount||1);
+  const imgs=[...shots.P,...shots.V,...shots.B].slice(0,mx);
+  const prompt=`Du liest Fotos eines einzigen Arzneimittels (Schweiz/Deutschland): ${shots.P.length} Foto(s) der Packung${leaflet?`, ${Math.min(shots.B.length,Math.max(0,mx-shots.P.length-shots.V.length))} Seite(n) des Beipackzettels`:''}${shots.V.length?', aufgedrucktes Verfalldatum':''}. Die Bilder kommen in dieser Reihenfolge. Das Verfalldatum steht oft hinter EXP, Verw. bis oder Verwendbar bis. ${leaflet?'Gib Anwendungsbereich und Wirkungsweise nur aus dem fotografierten Beipackzettel kurz und sachlich wieder, ohne Empfehlungen, Dosierungen oder Warnhinweise.':'Lies nur, was auf der Packung steht. Anwendungsbereich und Wirkung lässt du leer, wenn sie nicht auf der Packung stehen.'} Sind auf den Fotos verschiedene Arzneimittel zu sehen, lies nur das deutlichste und setze "mehrere" auf true. Erfinde nichts.
+${JSON_SPEC}
+"verfall":"Verfalldatum als JJJJ-MM, sonst leer" und "mehrere":true oder false als zusätzliche Felder.`;
+  const v=await sample.json(prompt,{images:imgs,modelTier:'default'});
+  merge(v||{});herk.add('foto');if(leaflet&&(v?.anwendung||v?.wirkung))herk.add('zettel');
+  st.textContent=(v?.mehrere?'Auf den Fotos sind mehrere Medikamente zu sehen. Gelesen wurde nur eines; erfasse die anderen bitte einzeln. ':'')+(leaflet?'Fertig. Bitte die Angaben prüfen und speichern.':'Fertig. Anwendungsbereich und Wirkung: Beipackzettel fotografieren oder unten selbst eintragen.');
+  if(![...$('pkList').querySelectorAll('input')].some(x=>parseVerf(x.value)))hintV('Bitte das Verfalldatum von der Packung eintragen (steht meist hinter «EXP»).');
+  $('form').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){st.className='status err';st.textContent=errMsg(e,'Auslesen fehlgeschlagen')}
+ finally{$('read').disabled=false}
+};
+
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();const next=e.submitter?.id==='saveNext';
+ const lines=s=>s.split('\n').map(x=>x.trim().replace(/^[-•*]\s*/,'')).filter(Boolean);
+ const m={id:editId||('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))};
+ for(const [i,k] of Object.entries(F))m[k]=$(i).value.trim();
+ if(!m.name){$('st2').className='status err';$('st2').textContent='Bitte einen Namen eingeben.';return}
+ const noV=$('fNoV').checked,pin=noV?[]:[...$('pkList').querySelectorAll('input')],bad=pin.find(x=>parseVerf(x.value)===null);
+ if(bad){$('verfHint').className='status err';$('verfHint').textContent='Bitte das Verfalldatum als MM.JJJJ eingeben, z. B. 08.2027.';bad.focus();return}
+ m.packungen=pin.map(x=>({verfall:parseVerf(x.value)})).filter(x=>x.verfall);m.verfall=m.packungen.map(x=>x.verfall).sort()[0]||'';
+ m.ohneVerfall=noV;
+ if(!noV&&!m.verfall&&!$('verfHint').dataset.asked){$('verfHint').dataset.asked='1';$('verfHint').className='status err';$('verfHint').textContent='Wann läuft das Medikament ab? Bitte das Verfalldatum eintragen oder das Häkchen bei «Ohne Verfalldatum erfassen» setzen.';pin[0]?.focus();return}
+ m.wirkstoffe=getW();m.wirkstoff=m.wirkstoffe.map(w=>w.name).join(', ');m.staerke=m.wirkstoffe.length===1?m.wirkstoffe[0].menge:'';
+ m.gruppen=[];m.abAlter='';m.alter=[];m.warn=[];m.empf=[];m.dosierung='';m.status=$('fStatus').value;m.herkunft=[...herk];
+ m.regions=REG.map(r=>r[0]).filter(k=>$('rg_'+k).checked);m.quellen=lastSrc;m.kein=!!$('fKein').value;if(!m.kein)m.produktart='';m.archiviert=!!meds.find(x=>x.id===m.id)?.archiviert;
+ const old=meds.find(x=>x.id===m.id);m.added=old?.added||Date.now();m.updated=Date.now();
+ $('save').disabled=true;
+ try{
+  await saveMed(m);
+  cur=next?null:m.id;if(sel&&!m.regions.includes(sel))sel=null;const md=mode;closeDlg();$('form').reset();renderAll();if(next){openDlg(md);$('st').textContent=`«${m.name}» gespeichert. Jetzt das nächste Medikament.`;$('st3').textContent=$('st').textContent}
+  if(sample&&unchecked().length)checkWx();
+ }catch(err){$('st2').className='status err';$('st2').textContent='Speichern fehlgeschlagen: '+(err?.message||err)}
+ finally{$('save').disabled=false}
+});
+
+/* Speicher */
+const LK='med.list.v1',LW='med.wechsel.v1';
+function loadLocal(){try{meds=JSON.parse(localStorage.getItem(LK)||'[]');localStorage.removeItem(LW);localStorage.removeItem(LW+'.aus');localStorage.removeItem('med.wxSeen')}catch(e){meds=[]}loaded=true;renderAll()}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(meds));}catch(e){throw new Error('Speicher im Browser nicht verfügbar')}}
+async function saveDoc(id,data){if(db&&uid)await db.doc(`data/users/${uid}/${id}`).set(data);else saveLocal()}
+async function saveMed(m){
+ if(db&&uid){await db.doc(`data/users/${uid}/${m.id}`).set(m);up(m)}
+ else{up(m);saveLocal()}
+}
+function up(m){const i=meds.findIndex(x=>x.id===m.id);i<0?meds.push(m):meds[i]=m;meds.sort((a,b)=>a.name.localeCompare(b.name,'de'))}
+async function removeMed(id){
+ try{if(db&&uid)await db.doc(`data/users/${uid}/${id}`).delete();meds=meds.filter(x=>x.id!==id);if(!db||!uid)saveLocal();cur=null;renderAll()}
+ catch(e){$('dConf').textContent='Löschen fehlgeschlagen: '+(e?.message||e)}
+}
+function useLocalStore(why){useLocal=true;$('store').textContent=why;loadLocal()}
+
+if(!people.some(p=>p.id===fig))fig=people[0].id;if(!pById(fig).an&&onP().length)fig=onP()[0].id;syncPers();
+renderAll();
+(async()=>{
+ const c=window.claude;
+ if(!c?.use){useLocalStore('Deine Medikamente werden nur in diesem Browser gespeichert.');return}
+ c.use('downloads').then(d=>{dl=d}).catch(()=>{});
+ c.use('sample').then(s=>{sample=s}).catch(()=>{});
+ const t=setTimeout(()=>{if(!loaded)useLocalStore('Speicher nicht erreichbar: Deine Medikamente werden vorerst nur in diesem Browser gespeichert.')},12000);
+ try{
+  const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+  if(!d||!u)throw 0;
+  uid=await u.id();if(!uid)throw 0;
+  if(useLocal)return;
+  db=d;let first=true;
+  db.collection('data/users/'+uid).onSnapshot(snap=>{
+   clearTimeout(t);
+   const all=snap.docs.map(x=>x.data()).filter(Boolean);
+   meds=all.filter(x=>x.id&&x.name&&!String(x.id).startsWith('_')).map(x=>({...x})).sort((a,b)=>a.name.localeCompare(b.name,'de'));
+      const p=all.find(x=>x.id==='_profil');
+   const pl=p&&fromStored(p);if(pl&&first&&tab!=='Pers'){people=pl;syncPers();try{localStorage.setItem('med.profil.v2',JSON.stringify({personen:people}))}catch(e){}}else if(p&&!pl&&first)savePers();
+   if(!snap.metadata?.fromCache)first=false;
+   loaded=true;$('store').textContent='Deine Medikamente sind privat in deinem Konto gespeichert und auf allen deinen Geräten sichtbar.';renderAll();
+  },err=>{clearTimeout(t);db=null;useLocalStore('Speicher nicht erreichbar: Deine Medikamente werden vorerst nur in diesem Browser gespeichert.')});
+ }catch(e){clearTimeout(t);db=null;if(!useLocal)useLocalStore('Deine Medikamente werden nur in diesem Browser gespeichert.')}
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{if(!e.target.id||/^jg_/.test(e.target.id))return;t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
