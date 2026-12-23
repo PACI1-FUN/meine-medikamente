@@ -32,10 +32,8 @@ button{cursor:pointer}
 .wrap{max-width:1180px;margin:0 auto;padding:16px}
 header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;padding:8px 0 16px;position:relative}
 header>div:first-child{padding-right:110px}
-@media(max-width:600px){header{padding-top:34px}header>div:first-child{padding-right:0}.helpbtn{top:-8px}}
+@media(max-width:600px){header{padding-top:34px}header>div:first-child{padding-right:0}}
 @media(max-width:350px){#figwrap.side{grid-template-columns:minmax(0,1fr)}#figwrap.side #figure{max-height:380px;display:block;margin:0 auto}#whole.whole{flex-direction:row;flex-wrap:wrap;padding-top:0;gap:6px}#whole .sr{width:auto;background:var(--soft);padding:6px 10px 6px 6px}}
-.helpbtn{position:absolute;top:-10px;right:0;display:flex;align-items:center;gap:6px;border:0;background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:15px;min-height:36px;padding:0 12px 0 8px;border-radius:18px;box-shadow:0 1px 3px #17304a1f}
-.helpbtn b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--card);font-size:15px}
 #help .alert{margin:0 0 14px}
 #help details{background:var(--card);border-radius:12px;margin-bottom:8px;padding:0 14px}
 #help summary{cursor:pointer;font-weight:800;color:var(--ink);padding:13px 0;min-height:44px;box-sizing:border-box;list-style-position:inside}
@@ -261,14 +259,15 @@ details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex
 h1,h2,h3,.sechead h2,.sheet h2,.detail h3,.fs h3,details.arch summary,.wxhead h2,.sxf{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;letter-spacing:0}
 .wrap{padding:16px}
 header{padding:8px 0 16px;align-items:flex-start}
-@media(max-width:600px){header{padding-top:44px}.helpbtn{top:0}}
+header>div:first-child{padding-right:0;width:100%}@media(max-width:600px){header{padding-top:8px}}.helpbtn::after{content:"";position:absolute;inset:-4px 0}
 h1{font-size:28px;line-height:1.15}
-.hello{font-size:15px;font-weight:700;color:var(--ink2);margin:0 0 2px}
-.sub{font-size:15px;margin:2px 0 0}
+.hello{font-size:15px;font-weight:700;color:var(--ink2);margin:0 0 4px}
+.lastline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-top:4px}
+.lastline p{margin:0}.sub{font-size:15px}
 .nomp{background:var(--card);box-shadow:var(--shadow);color:var(--ink);font-weight:800;padding:4px 12px;min-height:28px}
 .nomp::before{background:var(--ink2)}
-.helpbtn{background:var(--card);box-shadow:var(--shadow);border-radius:18px;min-height:36px;font-weight:800}
-.helpbtn b{background:var(--ink);color:var(--card)}
+.bar{display:flex;align-items:center;gap:12px}.bar h1{flex:1}
+.helpbtn{flex:none;position:relative;border:0;padding:0 14px;color:var(--ink);background:var(--card);box-shadow:var(--shadow);border-radius:18px;min-height:36px;font-weight:800;font-size:14px}
 .card{border-radius:16px;box-shadow:var(--shadow)}
 .sechead{align-items:center;margin:0 2px 10px}
 .sechead h2{font-size:17px}
@@ -371,7 +370,7 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
 .regs label{background:var(--card);box-shadow:var(--shadow);border-radius:18px;min-height:36px;font-weight:700}
 .regs input{accent-color:var(--ink)}
 .cat{border-radius:16px}
-#help details{border-radius:16px;box-shadow:var(--shadow)}
+#help details{border-radius:16px;box-shadow:var(--shadow);padding:4px 16px;margin-bottom:12px}#help summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;list-style:none}#help summary::-webkit-details-marker{display:none}#help summary::after{content:"Zeigen";color:var(--ink2);font-size:14px}#help [open]>summary::after{content:"Zuklappen"}#help details[open] summary{border:0;margin:0}
 .addopts{display:grid;gap:8px}
 .addopts .row{min-height:84px}
 /* Darstellung */
@@ -411,12 +410,10 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
 <div class="wrap">
 <header>
   <div>
-    <p class="hello" id="hello" hidden></p>
-    <h1 id="ttl">Meine Medikamente 💊</h1>
-    <p class="sub" id="sub">Deine Medikamente übersichtlich am Körper geordnet</p>
-    <p class="nomp" title="Diese App ist kein Medizinprodukt">Kein Medizinprodukt</p>
+    <p class="hello">Meine Medikamente</p>
+    <div class="bar"><h1 id="ttl">Guten Tag 💊</h1><button class="helpbtn" id="helpBtn" aria-haspopup="dialog">Hilfe</button></div>
+    <div class="lastline"><p class="sub" id="sub"></p><p class="nomp" title="Diese App ist kein Medizinprodukt">Kein Medizinprodukt</p></div>
   </div>
-  <button class="helpbtn" id="helpBtn" aria-haspopup="dialog"><b aria-hidden="true">?</b>Hilfe</button>
   <div class="pers" id="pers" hidden></div>
 </header>
 
@@ -460,24 +457,24 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
     <div id="keinWrap" hidden><div class="sechead" style="margin-top:20px"><h2 id="keinH">Kein Medikament</h2><button id="keinTog" aria-expanded="true" aria-controls="keinBody">Ausblenden</button></div><div id="keinBody"><p class="note" style="margin:-4px 4px 8px">Nahrungsergänzungen, Pflegeprodukte, Medizinprodukte und Ähnliches</p><div class="list" id="kein"></div></div></div>
     <div class="card detail" id="detail" style="margin-top:20px" hidden></div>
     <div id="more"></div>
-    <p class="note"><b>Kein Medizinprodukt.</b> Die App ordnet deine Medikamente und zeigt Angaben aus Fotos von Packung und Beipackzettel oder aus deiner Eingabe, jeweils mit Herkunft. Sie gibt keine medizinischen Empfehlungen, keine Warnhinweise und prüft keine Wechselwirkungen. Massgebend ist der Beipackzettel. Bei Fragen: Ärztin, Arzt oder Apotheke. Notfall: 144.</p>
+    <p class="note"><b>Kein Medizinprodukt.</b> Die App gibt keine medizinischen Empfehlungen, warnt nicht und prüft keine Wechselwirkungen. Massgebend ist der Beipackzettel. Bei Fragen: Ärztin, Arzt oder Apotheke. Notfall: 144.</p>
     <p class="note" id="store"></p>
   </section>
 </div>
 </div>
 <section id="tabExp" class="tabsec" hidden>
   <div id="win"></div>
-  <div class="sechead"><h2 id="expH">Ablaufdaten</h2><button id="expTog" aria-expanded="true" aria-controls="expBody" hidden>Ausblenden</button></div>
+  <div class="sechead"><h2 id="expH">Verfalldaten</h2><button id="expTog" aria-expanded="true" aria-controls="expBody" hidden>Ausblenden</button></div>
   <div id="expBody"><div class="list" id="exp"></div>
-  <div class="card remind" id="remind"><p>Erinnerungen fürs Handy: Lade die Ablaufdaten als Kalender herunter. Dein Handy meldet sich 30 Tage vorher und am Ablauftag.</p><button class="btn" id="ics">Als Erinnerung speichern</button></div>
+  <div class="card remind" id="remind"><p>Erinnerungen fürs Handy: Lade die Verfalldaten als Kalender herunter. Dein Handy meldet sich 30 Tage vorher und am Ablauftag.</p><button class="btn" id="ics">Als Erinnerung speichern</button></div>
   <div class="status" id="icsSt"></div></div>
 </section>
 <section id="tabPers" class="tabsec" hidden>
-  <div class="sechead"><h2>Profil</h2></div>
+  <div class="sechead"><h2>Mehr</h2></div>
   <div class="fs card">
-    <label for="pVor">Vorname (freiwillig)</label>
+    <label for="pVor">Dein Vorname (freiwillig)</label>
     <input type="text" id="pVor" maxlength="30" autocomplete="given-name" placeholder="z. B. Alex">
-    <p class="i">Dein Vorname dient nur der Personalisierung der Benutzeroberfläche, zum Beispiel für die Begrüssung «Hallo Alex». Er wird für nichts anderes verwendet. Die persönliche Ansprache ist eine freiwillige Angabe: Ohne Vorname kannst du die App komplett anonym verwenden. Änderungen werden sofort gespeichert.</p>
+    <p class="i">Er erscheint nur in der Begrüssung. Du kannst die App auch ohne Vornamen nutzen. Änderungen werden sofort gespeichert.</p>
     <div class="actions"><button type="button" class="btn ghost" id="pDel">Vorname löschen</button></div>
   </div>
   <div class="fs card">
@@ -496,7 +493,7 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
   <button data-t="Home" aria-current="page"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="5" r="3"/><path d="M8 10h8l-1 6h-2l-1 6-1-6H9Z"/></svg></span>Übersicht</button>
   <button data-t="Exp"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>Ablauf</button>
   <button data-t="Arch"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg></span><span id="archTabLbl">Archiv</span></button>
-  <button data-t="Pers"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.9-4.4 3.8-6.6 7.5-6.6s6.6 2.2 7.5 6.6"/></svg></span>Profil</button>
+  <button data-t="Pers"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></span>Mehr</button>
 </nav>
 <button class="fab" id="fab" aria-label="Medikament hinzufügen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
 <div class="ov" id="addOv" role="dialog" aria-modal="true" aria-labelledby="addT">
@@ -528,7 +525,7 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
     <div class="pills"><span>📷 Foto genügt</span><span>🧍 Am Körper geordnet</span><span>⏳ Ablauf im Blick</span></div>
     <button class="btn" id="wGo">Los geht’s</button>
     <button class="btn ghost" id="wEx">Mit Beispiel ansehen</button>
-    <p class="fine">Kein Medizinprodukt · ohne Konto · freiwillig anonym</p>
+    <p class="fine">Kein Medizinprodukt · Vorname freiwillig</p>
   </div>
 </div>
 
@@ -542,7 +539,7 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
       <li><b>Packung fotografieren:</b> Pro Erfassung ein Medikament. Fotografiere die Packung (bis zu 2 Fotos, Vorder- und Rückseite). Willst du Anwendungsbereich und Wirkung übernehmen, fotografiere auch den Beipackzettel, jede Seite einzeln. Tippe dann auf «Fotos auslesen» und prüfe die Angaben vor dem Speichern.</li>
       <li><b>Mehrere Medikamente:</b> Erfasse sie nacheinander. Mit «Speichern und nächstes erfassen» geht es direkt weiter.</li>
       <li><b>Aus Liste wählen:</b> Wähle ein bekanntes Schweizer Produkt aus. Name, Form und Wirkstoff werden übernommen; Anwendungsbereich und Wirkung trägst du selbst aus dem Beipackzettel ein.</li>
-      <li><b>Manuell eingeben:</b> Fülle das Formular selbst aus. Die Texte in feiner, kursiver Schrift sind nur Beispiele. Anwendungsbereich und Wirkung schreibst du aus dem Beipackzettel ab.</li>
+      <li><b>Selbst eingeben:</b> Fülle das Formular selbst aus. Die Texte in feiner, kursiver Schrift sind nur Beispiele. Anwendungsbereich und Wirkung schreibst du aus dem Beipackzettel ab.</li>
       <li><b>Verfalldatum:</b> Pro Packung ein Datum (MM.JJJJ). Mit «+ Weitere Packung» erfasst du mehrere Packungen mit eigenem Datum. Ohne Datum setzt du das Häkchen «Ohne Verfalldatum erfassen».</li>
       <li><b>Kein Medikament:</b> Nahrungsergänzungen, Pflegeprodukte und Medizinprodukte erkennt die App und legt sie in der Rubrik «Kein Medikament» ab. Diese Rubrik kannst du ein- und ausblenden.</li>
     </ul></details>
@@ -563,20 +560,20 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
       <li>Die Zuordnung dient nur der Übersicht und ist keine medizinische Einschätzung.</li>
     </ul></details>
 
-    <details><summary>Profil und Datenschutz</summary><ul>
-      <li><b>Vorname:</b> Im Reiter «Profil» kannst du freiwillig einen Vornamen eingeben. Er dient nur der Personalisierung der Oberfläche, zum Beispiel «Hallo Alex». Ohne Vorname nutzt du die App komplett anonym.</li>
+    <details><summary>Vorname und Datenschutz</summary><ul>
+      <li><b>Vorname:</b> Unter «Mehr» kannst du einen Vornamen eingeben. Er erscheint nur in der Begrüssung, zum Beispiel «Hallo, Alex». Ohne Vornamen nutzt du die App anonym.</li>
       <li>Die App ist für eine Person gedacht und fragt weder Alter noch Geschlecht ab.</li>
-      <li>Deine Angaben sind privat in deinem Konto gespeichert und nur für dich sichtbar. Fotos werden nur zum Auslesen verwendet und nicht gespeichert.</li>
+      <li><span id="helpStore">Deine Medikamente werden nur in diesem Browser gespeichert.</span> Fotos werden nur zum Auslesen verwendet und nicht gespeichert.</li>
     </ul></details>
 
-    <details><summary>Detailansicht und Buttons</summary><ul>
+    <details><summary>Angaben ansehen und ändern</summary><ul>
       <li>Tippe in der Liste auf ein Medikament, um die Angaben zu sehen. «Schliessen» blendet sie wieder aus.</li>
       <li><b>Bearbeiten:</b> Angaben und Packungen ändern.</li>
-      <li><b>Archivieren:</b> Für Medikamente, die du nicht mehr brauchst. Sie bleiben im Reiter «Archiv» und lassen sich wiederherstellen.</li>
+      <li><b>Archivieren:</b> Für Medikamente, die du nicht mehr brauchst. Sie bleiben unter «Archiv» und lassen sich wiederherstellen.</li>
       <li><b>Löschen:</b> Entfernt das Medikament endgültig.</li>
     </ul></details>
 
-    <details><summary>Ablaufdaten und Erinnerungen</summary><ul>
+    <details><summary>Verfalldaten und Erinnerungen</summary><ul>
       <li>Die Liste zeigt jede Packung mit ihrem Verfalldatum, die nächsten zuerst. Fehlt ein Datum, steht «Bitte nachtragen».</li>
       <li><b>Ein- und Ausblenden:</b> Neben dem Titel. Im ausgeblendeten Zustand zeigt der Titel, wie viele Packungen bald fällig sind.</li>
       <li><b>Als Erinnerung speichern:</b> Lädt eine Kalenderdatei herunter. Dein Kalender meldet sich 30 Tage vorher und am Ablauftag.</li>
@@ -867,7 +864,7 @@ let expZu=false;
 $('expTog').onclick=()=>{expZu=!expZu;try{localStorage.setItem('med.expZu',expZu?'1':'0')}catch(e){}renderExp()};
 function renderExp(){
  const el=$('exp');$('expBody').hidden=expZu;$('expTog').textContent=expZu?'Einblenden':'Ausblenden';$('expTog').setAttribute('aria-expanded',!expZu);
- {const n=shownAll().flatMap(m=>packs(m)).filter(x=>{const i=expInfo(x.verfall);return i&&i.c!=='ok'}).length;$('expH').textContent=expZu&&n?`Ablaufdaten (${n} bald fällig)`:'Ablaufdaten'}
+ {const n=shownAll().flatMap(m=>packs(m)).filter(x=>{const i=expInfo(x.verfall);return i&&i.c!=='ok'}).length;$('expH').textContent=expZu&&n?`Verfalldaten (${n} bald fällig)`:'Verfalldaten'}
  if(!loaded){el.innerHTML='';return}
  const rows=shownAll().flatMap(m=>{const pk=packs(m);return pk.length?pk.map((x,i)=>({m,v:x.verfall||'',n:pk.length>1?i+1:0})):m.ohneVerfall?[]:[{m,v:'',n:0}]}).sort((a,b)=>(a.v||'9999').localeCompare(b.v||'9999'));
  if(!rows.length){el.innerHTML='<div class="empty">Noch keine Medikamente für diese Auswahl.</div>';return}
@@ -904,7 +901,7 @@ function detailHtml(m){
   <div class="blk"><h4>${pk.length>1?pk.length+' Packungen':'Verfalldatum'}</h4>${pk.length?`<div class="pks">${pk.map((x,n)=>{const i=expInfo(x.verfall);return `<div class="pk ${i?i.c:''}"><span>${pk.length>1?'Packung '+(n+1):'Packung'}</span><span>${i?esc(fmtVerf(x.verfall))+' · <em>'+esc(i.t)+'</em>':'Kein Datum'}</span></div>`}).join('')}</div>`:'<p>Nicht erfasst</p>'}</div>
   ${blk('Anwendungsbereich laut Quelle',m.anwendung)}${blk('Wirkung laut Quelle',m.wirkung)}
   ${demo?'':`<div class="actions">${ar?'<button class="btn ghost" id="dRest">Wiederherstellen</button>':'<button class="btn ghost" id="dEdit">Bearbeiten</button><button class="btn ghost" id="dArch">Archivieren</button>'}<button class="btn ghost" id="dDel">Löschen</button></div>
-  ${ar?'':'<p style="font-size:13px;color:var(--ink2);margin:8px 0 0">Archivieren: nicht mehr benötigt, bleibt aber im Tab «Archiv» gespeichert.</p>'}
+  ${ar?'':'<p style="font-size:13px;color:var(--ink2);margin:8px 0 0">Archivieren: nicht mehr benötigt, bleibt aber unter «Archiv» gespeichert.</p>'}
   <div class="confirm" id="dConf">Dieses Medikament wirklich löschen?<div class="actions"><button class="btn" id="dYes">Ja, löschen</button><button class="btn ghost" id="dNo">Abbrechen</button></div></div>`}`;
 }
 let keinZu=false;try{keinZu=localStorage.getItem('med.keinZu')==='1'}catch(e){}
@@ -945,16 +942,15 @@ function renderWin(rows){
  if(!loaded||!rows.length||st.bad||st.soon||!st.all){w.innerHTML='';return}
  const nx=rows.map(r=>r.v).filter(Boolean).sort()[0];
  const CC=['#F3B57D','#D97724','#F8D3B0','#A3AAB3'],conf=[6,12,19,27,73,81,88,94].map((l,i)=>`<i style="background:${CC[i%4]};left:${l}%;top:${6+(i*37%5)*8}%;transform:rotate(${i*53%180}deg)"></i>`).join('');
- w.innerHTML=`<div class="card win">${conf}<span class="big" aria-hidden="true">🎉</span><h3>Alles aktuell!</h3><p>Keine Packung läuft in den nächsten 3 Monaten ab.${nx?' Nächstes Ablaufdatum: '+esc(fmtVerf(nx))+'.':''}</p></div>`;
+ w.innerHTML=`<div class="card win">${conf}<span class="big" aria-hidden="true">🎉</span><h3>Alles aktuell!</h3><p>Keine Packung läuft in den nächsten 3 Monaten ab.${nx?' Nächstes Verfalldatum: '+esc(fmtVerf(nx))+'.':''}</p></div>`;
 }
 function renderAll(){drawFigure();renderWx();renderList();renderKein();renderDetail();renderExp();renderArch()}
 
 /* Profil */
 function syncPers(){
  const v=people[0].vorname,h=new Date().getHours();
- $('hello').hidden=!v;$('hello').textContent=v?'Meine Medikamente':'';
- $('ttl').textContent=v?(h<11?`Guten Morgen, ${v} ☀️`:h<18?`Hallo, ${v} 👋`:`Guten Abend, ${v} 🌙`):'Meine Medikamente 💊';
- $('sub').textContent=v?new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'}):'Deine Medikamente übersichtlich am Körper geordnet';
+ $('ttl').textContent=(h<11?'Guten Morgen':h<18?'Hallo':'Guten Abend')+(v?', '+v:'')+' 💊';
+ $('sub').textContent=new Date().toLocaleDateString('de-CH',{weekday:'long',day:'numeric',month:'long'});
  renderSetup();
 }
 function drawPList(){$('pVor').value=people[0].vorname}
@@ -1040,14 +1036,14 @@ function buildIcs(){
   const t=`${m.name}${pk.length>1?' (Packung '+(i+1)+')':''} läuft ab`;
   ev.push(['BEGIN:VEVENT',`UID:${m.id}-${i}-${x.verfall}@meine-medikamente`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${ymd(d)}`,`DTEND;VALUE=DATE:${ymd(e)}`,`SUMMARY:${icsEsc(t)}`,`DESCRIPTION:${icsEsc('Verwendbar bis '+fmtVerf(x.verfall)+'. Abgelaufene Medikamente in die Apotheke zurückbringen.')}`,
    'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P30D',`DESCRIPTION:${icsEsc(t+' in 30 Tagen')}`,'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT9H',`DESCRIPTION:${icsEsc(t+' heute')}`,'END:VALARM','END:VEVENT'].join('\r\n'))})}
- return ev.length?['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Meine Medikamente//DE','CALSCALE:GREGORIAN','X-WR-CALNAME:Ablaufdaten Medikamente',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n':'';
+ return ev.length?['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Meine Medikamente//DE','CALSCALE:GREGORIAN','X-WR-CALNAME:Verfalldaten Medikamente',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n':'';
 }
 $('ics').onclick=async()=>{
  const st=$('icsSt');st.className='status';
  if(!meds.length){st.textContent='Erfasse zuerst eigene Medikamente mit Verfalldatum.';return}
  const data=buildIcs();if(!data){st.textContent='Keines deiner Medikamente hat ein Verfalldatum.';return}
  if(!dl){st.className='status err';st.textContent='Speichern ist hier nicht verfügbar. Öffne die App in claude.ai im Browser oder in der Claude-App.';return}
- try{await dl.save({filename:'Ablaufdaten-Medikamente.ics',data});st.textContent='Gespeichert. Öffne die Datei, um die Termine in deinen Kalender zu übernehmen. Lädst du sie später erneut, werden die Termine aktualisiert.'}
+ try{await dl.save({filename:'Verfalldaten-Medikamente.ics',data});st.textContent='Gespeichert. Öffne die Datei, um die Termine in deinen Kalender zu übernehmen. Lädst du sie später erneut, werden die Termine aktualisiert.'}
  catch(e){st.className='status err';st.textContent=e?.code==='declined'?'Abgebrochen.':e?.code==='host_unavailable'?'Diese App kann hier keine Dateien speichern. Öffne sie im Browser oder am Computer.':'Speichern fehlgeschlagen: '+(e?.message||e?.code||'unbekannt')}
 };
 $('keinTog').onclick=()=>{keinZu=!keinZu;try{localStorage.setItem('med.keinZu',keinZu?'1':'0')}catch(e){}renderKein()};
@@ -1129,7 +1125,7 @@ $('cat').addEventListener('click',async e=>{
 const nm=s=>String(s||'').toLowerCase().replace(/[^a-zäöüé0-9]+/g,' ').trim();
 const sameMed=(m,x)=>!isArch(m)&&nm(m.name)===nm(x.name);
 let batch=[],batchIdx=null;
-const errMsg=(e,p)=>e?.code==='rate_limited'?'Gerade zu viele Anfragen, bitte später nochmals versuchen.':e?.code==='not_granted'?'Das wurde nicht erlaubt. Du kannst die Angaben manuell eingeben.':p+': '+(e?.message||'unbekannter Fehler');
+const errMsg=(e,p)=>e?.code==='rate_limited'?'Gerade zu viele Anfragen, bitte später nochmals versuchen.':e?.code==='not_granted'?'Das wurde nicht erlaubt. Du kannst die Angaben selbst eingeben.':p+': '+(e?.message||'unbekannter Fehler');
 
 const JSON_SPEC=`Antworte nur mit JSON in genau dieser Form:
 {"name":"Handelsname","typ":"arzneimittel oder kein_medikament (z. B. Nahrungsergänzung, Pflegeprodukt, Medizinprodukt)","produktart":"bei kein_medikament die Produktart, sonst leer","wirkstoffe":[{"name":"Wirkstoff","menge":"Menge pro Einheit"}],"form":"Darreichungsform, z. B. Filmtabletten (Dragées)","art":"Art, z. B. pflanzliches Arzneimittel oder Schmerzmittel","anwendung":"Anwendungsbereich laut Packungsbeilage in 1-2 sachlichen Sätzen, ohne Empfehlungen oder Warnungen","wirkung":"Wirkungsweise laut Packungsbeilage in 1-2 sachlichen Sätzen, ohne Empfehlungen oder Warnungen","regions":["Körperbereiche, für die das Mittel dient, nur aus: ${REG.map(r=>r[0]).join(', ')}. augen, nase, ohren oder mund, wenn das Mittel laut Beschreibung dort angewendet wird oder dort wirkt (z. B. Augentropfen = augen, Nasenspray oder Schnupfen = nase, Ohrentropfen = ohren, Mundspülung, Zahnfleisch, Hals- oder Rachenmittel = mund). haut für alles, was äusserlich auf die Haut aufgetragen wird (Crème, Salbe, Gel, Pflaster). allgemein für Mittel gegen Schmerzen, Fieber, Grippe und Infekte, die keinem dieser Bereiche zugeordnet sind. Sonst das konkrete Körperteil wählen (z. B. Kopfschmerzen = kopf, Blase = unterleib, Halsweh = mund)."]}
@@ -1152,7 +1148,7 @@ $('fP').onchange=e=>addShots('P',e.target);$('fB').onchange=e=>addShots('B',e.ta
 $('clearShots').onclick=clearShots;
 $('read').onclick=async()=>{
  const st=$('st');st.className='status';
- if(!sample){st.className='status err';st.textContent='Das automatische Auslesen ist hier nicht verfügbar. Bitte die Angaben unten manuell eingeben.';return}
+ if(!sample){st.className='status err';st.textContent='Das automatische Auslesen ist hier nicht verfügbar. Gib die Angaben bitte unten selbst ein.';return}
  $('read').disabled=true;st.innerHTML='<span class="spin"></span>Fotos werden gelesen…';
  try{
   const lim=await sample.limits();
@@ -1209,7 +1205,7 @@ async function removeMed(id){
  try{if(db&&uid)await db.doc(`data/users/${uid}/${id}`).delete();meds=meds.filter(x=>x.id!==id);if(!db||!uid)saveLocal();cur=null;renderAll()}
  catch(e){$('dConf').textContent='Löschen fehlgeschlagen: '+(e?.message||e)}
 }
-function useLocalStore(why){useLocal=true;$('store').textContent=why;loadLocal()}
+function useLocalStore(why){useLocal=true;$('store').textContent=$('helpStore').textContent=why;loadLocal()}
 
 if(!people.some(p=>p.id===fig))fig=people[0].id;if(!pById(fig).an&&onP().length)fig=onP()[0].id;syncPers();
 renderAll();
@@ -1232,7 +1228,7 @@ renderAll();
       const p=all.find(x=>x.id==='_profil');
    const pl=p&&fromStored(p);if(pl&&first&&tab!=='Pers'){people=pl;syncPers();try{localStorage.setItem('med.profil.v2',JSON.stringify({personen:people}))}catch(e){}}else if(p&&!pl&&first)savePers();
    if(!snap.metadata?.fromCache)first=false;
-   loaded=true;$('store').textContent='Deine Medikamente sind privat in deinem Konto gespeichert und auf allen deinen Geräten sichtbar.';renderAll();
+   loaded=true;$('store').textContent=$('helpStore').textContent='Deine Medikamente sind privat in deinem Claude-Konto gespeichert und auf allen deinen Geräten sichtbar.';renderAll();
   },err=>{clearTimeout(t);db=null;useLocalStore('Speicher nicht erreichbar: Deine Medikamente werden vorerst nur in diesem Browser gespeichert.')});
  }catch(e){clearTimeout(t);db=null;if(!useLocal)useLocalStore('Deine Medikamente werden nur in diesem Browser gespeichert.')}
 })();
