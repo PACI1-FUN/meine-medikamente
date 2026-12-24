@@ -3,13 +3,13 @@
 Stand: Dienstag, 22. Dezember 2026, 18:36 Uhr (V32, Version 1797960581-ebac)
 
 - App (Artifact): https://claude.ai/artifact/5NN6JMoVJPLNV4kvovGouL
-- Live-Version: V32 (1797960581-ebac), SIMPX-Design
+- Live-Version: V32 (1797960581-ebac), DAYEZO-Design
 - Quellcode: `medikamente-app/index.html` in den Projektdateien, Sicherungen `index_vNN_2026-12-20.html`
 - GitHub (öffentlich, ohne Open-Source-Lizenz, «Alle Rechte vorbehalten»): https://github.com/PACI1-FUN/meine-medikamente (Branch main). Testseite fürs iPhone: https://paci1-fun.github.io/meine-medikamente/ Lokaler Test: ZIP herunterladen, `index.html` im Browser öffnen. Ausserhalb von Claude funktionieren Foto-Auslesen, Online-Suche und Wechselwirkungsprüfung nicht; Daten bleiben im Browser.
 
-## SIMPX-Design (ab V32)
+## DAYEZO-Design (ab V32)
 - App-Farbe Amber #D97724 nur bei aktivem Tab, «+»-Button und fälligen Ablaufdaten. Schrift Fredoka (Titel) und Nunito (Text). Startet hell, Darstellung im Profil wählbar (Hell, Dunkel, wie das Gerät).
-- Erststart: SIMPX-Splash, Willkommen-Screen («Los geht’s» / «Mit Beispiel ansehen»).
+- Erststart: DAYEZO-Splash, Willkommen-Screen («Los geht’s» / «Mit Beispiel ansehen»).
 - Übersicht: Begrüssung mit Vorname, Kopfkarte mit Ablaufstatus und Ring, Einrichtungskarten (1 von 2), Karten mit Kachel, Statuszeile und Kreis, Beispiel-Karte «Ausblenden».
 - Tabs: Übersicht, Ablauf, Archiv, Profil. «+» öffnet Foto · Aus Liste · Selbst eingeben. Erfolgskarte «Alles aktuell!» im Tab Ablauf.
 - App-Icon (Kapsel) in Hell, Dunkel, Getönt: Ordner icon/ (SVG, 1024-PNG, apple-touch-icon), Poster icon/poster.png.
@@ -69,7 +69,8 @@ Stand: Dienstag, 22. Dezember 2026, 18:36 Uhr (V32, Version 1797960581-ebac)
 - V30: Umbau zu «kein Medizinprodukt»: eine Person mit freiwilligem Vornamen, neutraler Körper, alle Warn-, Dosierungs-, Alters- und Wechselwirkungsfunktionen entfernt, Herkunft der Angaben überall sichtbar, Hilfe neu. Fehler in «Beipackzettel prüfen» (seit V24) behoben.
 
 - V31: Mehrere Medikamente pro Foto und Online-Suche/-Abgleich der Beipackzettel entfernt. Beipackzettel wird fotografiert oder selbst eingegeben (Herkunft «Foto des Beipackzettels»). Fähigkeit Websuche abgemeldet. GitHub-Repository öffentlich, Testseite über GitHub Pages.
-- V32: Umsetzung im SIMPX-Design (siehe oben). Funktionen unverändert.
+- V32: Umsetzung im DAYEZO-Design (siehe oben). Funktionen unverändert.
+- 24.12.2026: Dachmarke von SIMPX in DAYEZO umbenannt (Splash, Willkommen, «Mehr», Design-Vorlage). Funktionen unverändert.
 
 ## Offen / nicht getestet
 - Kamera, Auslesen, Online-Nachschlagen, Beipackzettel-Prüfung und Wechselwirkungsprüfung wurden noch nicht mit echten Daten am Handy getestet.
