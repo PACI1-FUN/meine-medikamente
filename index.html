@@ -538,7 +538,7 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
     <details><summary>Medikamente erfassen</summary><ul>
       <li><b>Packung fotografieren:</b> Pro Erfassung ein Medikament. Fotografiere die Packung (bis zu 2 Fotos, Vorder- und Rückseite). Willst du Anwendungsbereich und Wirkung übernehmen, fotografiere auch den Beipackzettel, jede Seite einzeln. Tippe dann auf «Fotos auslesen» und prüfe die Angaben vor dem Speichern.</li>
       <li><b>Strichcode scannen:</b> Fotografiere bei «Packung» die Seite mit dem Strichcode scharf und möglichst gross. In der Schweiz und in Liechtenstein kann der Strichcode (GTIN) die 5-stellige Swissmedic-Zulassungsnummer enthalten: Er beginnt dann mit 7680, danach folgt die Nummer. Die App liest sie direkt auf deinem Gerät und trägt sie ein. Steht auf der Packung ein quadratischer Code (DataMatrix), übernimmt sie daraus auch das Verfalldatum, wenn es enthalten ist.</li>
-      <li><b>Was der Strichcode nicht enthält:</b> Name, Form und Wirkstoff stehen nicht darin. Sie kommen aus dem Auslesen der Fotos, aus der Liste oder aus deiner Eingabe. Erkennt die App keinen Strichcode oder keine Swissmedic-Nummer, erfasst du das Medikament wie gewohnt. Die Nummer kannst du auch von Hand eintragen.</li>
+      <li><b>Was der Strichcode nicht enthält:</b> Name, Form und Wirkstoff stehen nicht darin. Sie kommen aus dem Auslesen der Fotos (nur in Claude), aus der Liste oder aus deiner Eingabe. Erkennt die App keinen Strichcode oder keine Swissmedic-Nummer, erfasst du das Medikament wie gewohnt. Die Nummer kannst du auch von Hand eintragen.</li>
       <li><b>Mehrere Medikamente:</b> Erfasse sie nacheinander. Mit «Speichern und nächstes erfassen» geht es direkt weiter.</li>
       <li><b>Aus Liste wählen:</b> Wähle ein bekanntes Schweizer Produkt aus. Name, Form und Wirkstoff werden übernommen; Anwendungsbereich und Wirkung trägst du selbst aus dem Beipackzettel ein.</li>
       <li><b>Selbst eingeben:</b> Fülle das Formular selbst aus. Die Texte in feiner, kursiver Schrift sind nur Beispiele. Anwendungsbereich und Wirkung schreibst du aus dem Beipackzettel ab.</li>
@@ -589,11 +589,11 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
     <div class="fs" id="camBox">
       <div id="camTop">
       <h3>1. Fotografieren</h3>
-      <p class="i">Pro Erfassung ein Medikament. Fotografiere die Packung. Wenn du Anwendungsbereich und Wirkung übernehmen willst, fotografiere auch den Beipackzettel, sonst trägst du sie unten selbst ein.</p>
-      <div class="shot"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M8 20h11l4-7h18l4 7h11v32H8Z"/><circle cx="32" cy="35" r="10"/></svg><span id="pLbl">Packung</span><small>Vorder- und Rückseite derselben Packung, höchstens 2 Fotos. Am besten mit Strichcode: Die App liest daraus die Swissmedic-Nummer.</small><div class="thumbs" id="thP"></div><input type="file" id="fP" accept="image/*" capture="environment" aria-label="Packung fotografieren"></div>
+      <p class="i" id="camInfo">Pro Erfassung ein Medikament. Fotografiere die Packung. Wenn du Anwendungsbereich und Wirkung übernehmen willst, fotografiere auch den Beipackzettel, sonst trägst du sie unten selbst ein.</p>
+      <div class="shot"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M8 20h11l4-7h18l4 7h11v32H8Z"/><circle cx="32" cy="35" r="10"/></svg><span id="pLbl">Packung</span><small id="pHint">Vorder- und Rückseite derselben Packung, höchstens 2 Fotos. Am besten mit Strichcode: Die App liest daraus die Swissmedic-Nummer.</small><div class="thumbs" id="thP"></div><input type="file" id="fP" accept="image/*" capture="environment" aria-label="Packung fotografieren"></div>
       <div class="status" id="scanSt" role="status" style="margin:8px 2px 0" hidden></div>
-      <div class="shot"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="14" y="8" width="36" height="48" rx="3"/><path d="M21 19h22M21 27h22M21 35h22"/></svg><span id="bLbl">Beipackzettel</span><small>Optional. Jede Seite einzeln, auch Rückseiten</small><div class="thumbs" id="thB"></div><input type="file" id="fB" accept="image/*" capture="environment" aria-label="Beipackzettel fotografieren"></div>
-      <div class="shot small"><svg width="28" height="28" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="12" width="48" height="44" rx="4"/><path d="M8 24h48M20 6v12M44 6v12"/></svg>Verfalldatum<small>Optional, falls es auf der Packung schlecht lesbar ist</small><div class="thumbs" id="thV"></div><input type="file" id="fV" accept="image/*" capture="environment" aria-label="Verfalldatum fotografieren"></div>
+      <div id="boxB" class="shot"><svg width="36" height="36" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><rect x="14" y="8" width="36" height="48" rx="3"/><path d="M21 19h22M21 27h22M21 35h22"/></svg><span id="bLbl">Beipackzettel</span><small>Optional. Jede Seite einzeln, auch Rückseiten</small><div class="thumbs" id="thB"></div><input type="file" id="fB" accept="image/*" capture="environment" aria-label="Beipackzettel fotografieren"></div>
+      <div id="boxV" class="shot small"><svg width="28" height="28" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="12" width="48" height="44" rx="4"/><path d="M8 24h48M20 6v12M44 6v12"/></svg>Verfalldatum<small>Optional, falls es auf der Packung schlecht lesbar ist</small><div class="thumbs" id="thV"></div><input type="file" id="fV" accept="image/*" capture="environment" aria-label="Verfalldatum fotografieren"></div>
       <div class="actions"><button class="btn" id="read" disabled>Fotos auslesen</button><button class="btn ghost" id="clearShots">Fotos entfernen</button></div>
       <div class="status" id="st"></div>
       </div>
@@ -1156,44 +1156,29 @@ function parseCode(raw){
  return gtin&&gtinOk(gtin)?{gtin,nr:zulOf(gtin),exp}:null;
 }
 let zxP=null,scan=null,scanNr=0,scanP=Promise.resolve();
-const zxLoad=()=>zxP||=new Promise((res,rej)=>{const s=document.createElement('script');s.src='zxing-0.21.3.min.js';s.onload=()=>res(window.ZXing);s.onerror=()=>{zxP=null;rej(new Error('Strichcode-Leser nicht geladen'))};document.head.append(s)});
-/* Liest alle Codes eines Fotos: zuerst mit dem Leser des Browsers, sonst mit ZXing über das ganze Bild und Ausschnitte. */
+const zxLoad=()=>zxP||=new Promise((res,rej)=>{const s=document.createElement('script');s.src='zxing-wasm-3.1.8.js';s.onload=res;s.onerror=()=>rej(new Error('Strichcode-Leser nicht geladen'));document.head.append(s)}).then(async()=>{
+ const Z=window.ZXingWASM;await Z.prepareZXingModule({overrides:{wasmBinary:Uint8Array.from(atob(Z.wasmB64),c=>c.charCodeAt(0)).buffer},fireImmediately:true});return Z}).catch(e=>{zxP=null;throw e});
+/* Liest EAN-13 und DataMatrix aus einem Foto. Schiefe Strichcodes: Das Bild wird schrittweise gedreht. */
 async function readCodes(file){
- const u=URL.createObjectURL(file),im=new Image(),out=[],add=t=>{const c=parseCode(t);if(c&&!out.some(o=>o.gtin===c.gtin&&o.exp===c.exp))out.push(c)};
+ const u=URL.createObjectURL(file),im=new Image(),out=[];
  try{
   await new Promise((r,j)=>{im.onload=r;im.onerror=()=>j(new Error('Bild konnte nicht gelesen werden'));im.src=u});
-  const fertig=()=>out.some(o=>o.nr&&o.exp);
-  if(window.BarcodeDetector)try{const f=(await BarcodeDetector.getSupportedFormats()).filter(x=>x==='ean_13'||x==='data_matrix');if(f.length)for(const c of await new BarcodeDetector({formats:f}).detect(im))add(c.rawValue)}catch(e){}
-  if(fertig())return out;
-  const Z=await zxLoad(),W=im.width,H=im.height,cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),t0=performance.now();
-  const lies=(x,y,w,h,max,q,fm)=>{
-   const k=Math.min(1,max/Math.max(w,h)),a=Math.round(w*k),b=Math.round(h*k);q90=q===90;cv.width=q90?b:a;cv.height=q90?a:b;
-   cx.translate(cv.width/2,cv.height/2);cx.rotate(q*Math.PI/180);cx.drawImage(im,x,y,w,h,-a/2,-b/2,a,b);
-   const d=cx.getImageData(0,0,cv.width,cv.height).data,l=new Uint8ClampedArray(cv.width*cv.height);for(let i=0,j=0;i<l.length;i++,j+=4)l[i]=(d[j]*2+d[j+1]*5+d[j+2])>>3;
-   const r=new Z.MultiFormatReader(),hi=new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,fm],[Z.DecodeHintType.TRY_HARDER,true]]);
-   try{add(r.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.RGBLuminanceSource(l,cv.width,cv.height))),hi).getText())}catch(e){}
-  };
-  const E=Z.BarcodeFormat.EAN_13,D=Z.BarcodeFormat.DATA_MATRIX,plan=[[0,0,1,1500,0,E],[0,0,1,1500,90,E],[0,0,1,1000,0,D]];
-  for(let j=0;j<3;j++)for(let i=0;i<3;i++)plan.push([i/4,j/4,.5,1100,0,0]);
-  /* DataMatrix: Ausschnitte dort, wo das Bild am meisten Kanten hat, zuerst */
-  const kanten=()=>{
-   const k=Math.min(1,1000/Math.min(W,H)),w=Math.round(W*k),h=Math.round(H*k),S=Math.min(w,h);cv.width=w;cv.height=h;cx.drawImage(im,0,0,w,h);
-   const d=cx.getImageData(0,0,w,h).data,I=new Float64Array((w+1)*(h+1));
-   for(let y=0;y<h;y++){let z=0;for(let x=0;x<w;x++){const p=(y*w+x)*4+1;z+=(x?Math.min(90,Math.abs(d[p]-d[p-4])):0)*(y?Math.min(90,Math.abs(d[p]-d[p-w*4])):0);I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+z}}
-   const l=[];for(const [t,box] of [[.16,.05],[.36,.14]]){const st=S*box*.55,b=S*box/2;const r=[];
-    for(let y=b;y<h-b;y+=st)for(let x=b;x<w-b;x+=st){const x0=x-b|0,x1=x+b|0,y0=y-b|0,y1=y+b|0;r.push([(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0]),x/k,y/k,t*S/k])}
-    l.push(r.sort((a,b)=>b[0]-a[0]).slice(0,170))}
-   return l[0].flatMap((a,i)=>l[1][i]?[a,l[1][i]]:[a]).map(([,x,y,g])=>[(x-g/2)/W,(y-g/2)/H,g,360,0,D]);
-  };
-  plan.push(0);
-  for(let n=0;n<plan.length;n++){
-   if(!plan[n]){plan.push(...kanten());continue}
-   const [x,y,s,max,q,f]=plan[n];
-   if(fertig()||performance.now()-t0>(out.length?5000:8000))break;
-   lies(x*W,y*H,s>1?s:s*W,s>1?s:s*H,max,q,f?[f]:out.length?[D]:[E,D]);await new Promise(r=>setTimeout(r));
+  const Z=await zxLoad(),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+  for(const [max,grad] of [[2600,0],[2600,90],[1500,0],[2200,22],[2200,-22],[2200,45],[2200,-45],[2200,68],[2200,-68],[1500,90],[4000,0]]){
+   const k=Math.min(1,max/Math.max(im.width,im.height)),w=im.width*k,h=im.height*k,a=grad*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));
+   cv.width=Math.round(w*c+h*s);cv.height=Math.round(w*s+h*c);cx.translate(cv.width/2,cv.height/2);cx.rotate(a);cx.drawImage(im,-w/2,-h/2,w,h);
+   for(const x of await Z.readBarcodes(cx.getImageData(0,0,cv.width,cv.height),{formats:['EAN13','DataMatrix'],tryHarder:true,textMode:'Plain',maxNumberOfSymbols:8})){const p=parseCode(x.text);if(p&&!out.some(o=>o.gtin===p.gtin&&o.exp===p.exp))out.push(p)}
+   if(out.some(o=>o.nr))break;
+   await new Promise(r=>setTimeout(r));
   }
   return out;
- }finally{URL.revokeObjectURL(u)}
+ }finally{URL.revokeObjectURL(u);im.src=''}
+}
+/* Ohne KI (ausserhalb von Claude) liest die App nur den Strichcode. */
+let ki=true;
+function kiZeigen(da){
+ ki=da;for(const i of ['read','boxB','boxV'])$(i).hidden=!da;
+ if(!da){$('camInfo').textContent='Pro Erfassung ein Medikament. Fotografiere die Seite mit dem Strichcode scharf und möglichst gross. Die App liest daraus die Swissmedic-Nummer und, falls enthalten, das Verfalldatum. Name, Form und Wirkstoff trägst du unten ein.';$('pHint').textContent='Seite mit dem Strichcode oder dem quadratischen Code'}
 }
 function scanAdd(file){
  const nr=scanNr,st=$('scanSt'),say=(t,e)=>{st.hidden=false;st.className='status'+(e?' err':'');st.textContent=t};
@@ -1204,19 +1189,19 @@ function scanAdd(file){
   if(nr!==scanNr)return;
   const nrs=[...new Set([scan?.nr,...c.map(x=>x.nr)].filter(Boolean))];
   if(nrs.length>1){scan=null;$('fZul').value='';say('Mehrere verschiedene Strichcodes erkannt. Bitte pro Erfassung nur ein Medikament fotografieren und die Angaben prüfen.',1);return}
-  if(!nrs.length){say(c.length?'Strichcode erkannt, er enthält aber keine Swissmedic-Nummer. Du kannst normal weitermachen.':fehl?'Der Strichcode konnte nicht geprüft werden. Du kannst normal weitermachen.':'Kein Strichcode erkannt. Du kannst normal weitermachen.');return}
+  if(!nrs.length){say(c.length?'Strichcode erkannt, er enthält aber keine Swissmedic-Nummer. Du kannst normal weitermachen.':fehl?'Der Strichcode konnte nicht geprüft werden. Du kannst normal weitermachen.':'Kein Strichcode erkannt. Versuche es nochmals: ruhig halten, gutes Licht, Strichcode möglichst gross. Du kannst auch ohne weitermachen.');return}
   const exps=[...new Set(c.filter(x=>x.nr).map(x=>x.exp).filter(Boolean))],exp=scan?.exp||(exps.length===1?exps[0]:'');
   scan={nr:nrs[0],exp};herk.add('code');$('fZul').value=scan.nr;
   if(exp&&![...$('pkList').querySelectorAll('input')].some(x=>x.value.trim()))setFirstEmptyPk(exp);
   const da=meds.find(m=>m.zulassung===scan.nr&&m.id!==editId);
-  say(`Strichcode erkannt: Swissmedic-Nr. ${scan.nr}${exp?', verfällt '+fmtVerf(exp):''}.${da?` Bereits erfasst als «${da.name}»${isArch(da)?' (im Archiv)':''}.`:''}`);
+  say(`Strichcode erkannt: Swissmedic-Nr. ${scan.nr}${exp?', verfällt '+fmtVerf(exp):''}.${da?` Bereits erfasst als «${da.name}»${isArch(da)?' (im Archiv)':''}.`:''}${ki||$('fName').value.trim()?'':' Name, Form und Wirkstoff bitte unten eintragen.'}`);
  });
 }
 
 /* Fotos */
 function shrink(file,max=1600){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('Bild')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Bild konnte nicht gelesen werden'))};im.src=u})}
 async function addShots(k,input){
- for(const f of input.files){if(k==='P'&&shots.P.length>=2){$('st').className='status err';$('st').textContent='Höchstens 2 Fotos der Packung (Vorder- und Rückseite). Für ein weiteres Medikament speichere zuerst dieses.';break}try{shots[k].push(await shrink(f,1600));if(k!=='B')scanAdd(f)}catch(e){$('st').className='status err';$('st').textContent=e.message}}
+ for(const f of input.files){if(k==='P'&&shots.P.length>=2&&!ki)shots.P.shift();if(k==='P'&&shots.P.length>=2){$('st').className='status err';$('st').textContent='Höchstens 2 Fotos der Packung (Vorder- und Rückseite). Für ein weiteres Medikament speichere zuerst dieses.';break}try{shots[k].push(await shrink(f,1600));if(k!=='B')scanAdd(f)}catch(e){$('st').className='status err';$('st').textContent=e.message}}
  input.value='';drawShots();
 }
 function drawShots(){
@@ -1296,9 +1281,9 @@ if(!people.some(p=>p.id===fig))fig=people[0].id;if(!pById(fig).an&&onP().length)
 renderAll();
 (async()=>{
  const c=window.claude;
- if(!c?.use){useLocalStore('Deine Medikamente werden nur in diesem Browser gespeichert.');return}
+ if(!c?.use){kiZeigen(false);useLocalStore('Deine Medikamente werden nur in diesem Browser gespeichert.');return}
  c.use('downloads').then(d=>{dl=d}).catch(()=>{});
- c.use('sample').then(s=>{sample=s}).catch(()=>{});
+ c.use('sample').then(s=>{sample=s;kiZeigen(!!s)}).catch(()=>{});
  const t=setTimeout(()=>{if(!loaded)useLocalStore('Speicher nicht erreichbar: Deine Medikamente werden vorerst nur in diesem Browser gespeichert.')},12000);
  try{
   const [d,u]=await Promise.all([c.use('db'),c.use('user')]);

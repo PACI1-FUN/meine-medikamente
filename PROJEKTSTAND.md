@@ -72,7 +72,9 @@ Stand: Dienstag, 22. Dezember 2026, 18:36 Uhr (V32, Version 1797960581-ebac)
 - V32: Umsetzung im DAYEZO-Design (siehe oben). Funktionen unverändert.
 - 24.12.2026: Dachmarke von SIMPX in DAYEZO umbenannt (Splash, Willkommen, «Mehr», Design-Vorlage). Funktionen unverändert.
 
-- V33 (25.12.2026): Strichcode-Scan bei «Packung». Liest auf dem Gerät EAN-13 und DataMatrix, übernimmt die 5-stellige Swissmedic-Zulassungsnummer aus der GTIN (7680 + Nummer + 3 Stellen + Prüfziffer) und, falls im DataMatrix enthalten, das Verfalldatum. Neues Feld «Swissmedic-Zulassungsnummer» (Feld zulassung), Herkunft «code», Hilfetext ergänzt. Leser: `zxing-0.21.3.min.js` neben `index.html`. Funktioniert auch ausserhalb von Claude.
+- V33 (25.12.2026): Strichcode-Scan bei «Packung». Liest auf dem Gerät EAN-13 und DataMatrix, übernimmt die 5-stellige Swissmedic-Zulassungsnummer aus der GTIN (7680 + Nummer + 3 Stellen + Prüfziffer) und, falls im DataMatrix enthalten, das Verfalldatum. Neues Feld «Swissmedic-Zulassungsnummer» (Feld zulassung), Herkunft «code», Hilfetext ergänzt. Leser: `zxing-wasm-3.1.8.js` neben `index.html`. Funktioniert auch ausserhalb von Claude.
+
+- V34 (25.12.2026): Stärkerer Strichcode-Leser (zxing-wasm), erkennt auch schiefe und leicht unscharfe Codes, schneller. Ohne KI zeigt die App beim Foto nur noch, was dort möglich ist (Strichcode).
 
 ## Offen / nicht getestet
 - Strichcode-Scan: mit erzeugten Fotos getestet, noch nicht mit echten Packungen.
