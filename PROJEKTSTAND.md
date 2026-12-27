@@ -1,9 +1,9 @@
 # Medikamenten-App «Meine Medikamente»: Projektstand
 
-Stand: Freitag, 25. Dezember 2026, 21:30 Uhr (V34, Version 1798222562-cb2e)
+Stand: Sonntag, 27. Dezember 2026 (V35, Version 1798393199-792c)
 
 - App (Artifact): https://claude.ai/artifact/5NN6JMoVJPLNV4kvovGouL
-- Live-Version: V34 (1798222562-cb2e), DAYEZO-Design
+- Live-Version: V35 (1798393199-792c), DAYEZO-Design
 - Quellcode: `medikamente-app/index.html` in den Projektdateien, Sicherungen `index_vNN_2026-12-20.html`
 - GitHub (öffentlich, ohne Open-Source-Lizenz, «Alle Rechte vorbehalten»): https://github.com/PACI1-FUN/meine-medikamente (Branch main). Testseite fürs iPhone: https://paci1-fun.github.io/meine-medikamente/ Lokaler Test: ZIP herunterladen, `index.html` im Browser öffnen. Ausserhalb von Claude funktionieren Foto-Auslesen, Online-Suche und Wechselwirkungsprüfung nicht; Daten bleiben im Browser.
 
@@ -75,6 +75,7 @@ Stand: Freitag, 25. Dezember 2026, 21:30 Uhr (V34, Version 1798222562-cb2e)
 - V33 (25.12.2026): Strichcode-Scan bei «Packung». Liest auf dem Gerät EAN-13 und DataMatrix, übernimmt die 5-stellige Swissmedic-Zulassungsnummer aus der GTIN (7680 + Nummer + 3 Stellen + Prüfziffer) und, falls im DataMatrix enthalten, das Verfalldatum. Neues Feld «Swissmedic-Zulassungsnummer» (Feld zulassung), Herkunft «code», Hilfetext ergänzt. Die Datei des Lesers liegt neben `index.html` (seit V34 `zxing-wasm-3.1.8.js`). Funktioniert auch ausserhalb von Claude.
 
 - V34 (25.12.2026): Stärkerer Strichcode-Leser (zxing-wasm), erkennt auch schiefe und leicht unscharfe Codes, schneller. Ohne KI zeigt die App beim Foto nur noch, was dort möglich ist (Strichcode).
+- V35 (27.12.2026): Karte «Hilfe» unter «Mehr», direkt vor «Darstellung». Sie öffnet dieselbe Hilfe wie der Knopf oben rechts.
 
 ## Offen / nicht getestet
 - Strichcode-Scan: mit erzeugten Fotos getestet, noch nicht mit echten Packungen.

@@ -478,6 +478,11 @@ input::placeholder,textarea::placeholder{color:var(--ink2)}
     <div class="actions"><button type="button" class="btn ghost" id="pDel">Vorname löschen</button></div>
   </div>
   <div class="fs card">
+    <h3>Hilfe</h3>
+    <p class="i">So erfasst du Medikamente, scannst Packungen und behältst die Verfalldaten im Blick.</p>
+    <button type="button" class="btn ghost" id="helpMehr" aria-haspopup="dialog">Hilfe öffnen</button>
+  </div>
+  <div class="fs card">
     <h3>Darstellung</h3>
     <div class="seg" id="theme"><button data-v="light">☀️ Hell</button><button data-v="dark">🌙 Dunkel</button><button data-v="auto">Wie das Gerät</button></div>
   </div>
@@ -1105,9 +1110,10 @@ $('tCam').onclick=()=>{closeAdd();openDlg('cam')};$('tList').onclick=()=>{closeA
 $('dlgX').onclick=closeDlg;$('cancel').onclick=closeDlg;
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('helpOv').classList.contains('on')){closeHelp();return}if(e.key==='Escape'&&$('ov').classList.contains('on'))closeDlg()});
-function openHelp(){$('helpOv').classList.add('on');document.body.style.overflow='hidden';$('help').scrollTop=0;$('helpX').focus()}
-function closeHelp(){$('helpOv').classList.remove('on');document.body.style.overflow='';$('helpBtn').focus()}
-$('helpBtn').onclick=openHelp;$('helpX').onclick=closeHelp;$('helpOv').addEventListener('click',e=>{if(e.target.id==='helpOv')closeHelp()});
+let helpVon=null;
+function openHelp(e){helpVon=e.currentTarget;$('helpOv').classList.add('on');document.body.style.overflow='hidden';$('help').scrollTop=0;$('helpX').focus()}
+function closeHelp(){$('helpOv').classList.remove('on');document.body.style.overflow='';(helpVon||$('helpBtn')).focus()}
+$('helpBtn').onclick=$('helpMehr').onclick=openHelp;$('helpX').onclick=closeHelp;$('helpOv').addEventListener('click',e=>{if(e.target.id==='helpOv')closeHelp()});
 
 /* Auswahlliste */
 function drawCat(){
