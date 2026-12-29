@@ -76,6 +76,7 @@ Stand: Sonntag, 27. Dezember 2026 (V35, Version 1798393199-792c)
 
 - V34 (25.12.2026): Stärkerer Strichcode-Leser (zxing-wasm), erkennt auch schiefe und leicht unscharfe Codes, schneller. Ohne KI zeigt die App beim Foto nur noch, was dort möglich ist (Strichcode).
 - V35 (27.12.2026): Karte «Hilfe» unter «Mehr», direkt vor «Darstellung». Sie öffnet dieselbe Hilfe wie der Knopf oben rechts.
+- V36 (29.12.2026): Sprachauswahl (DE, EN, FR, IT) beim ersten Start und unter «Mehr», DAYEZO-Eintrag am Ende von «Mehr». Übersetzt sind nur diese Teile (Skript `DZ`, Speicher `med.sprache`), der übrige Inhalt ist deutsch. Die Claude-Version ist noch V35.
 
 ## Offen / nicht getestet
 - Strichcode-Scan: mit erzeugten Fotos getestet, noch nicht mit echten Packungen.
